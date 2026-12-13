@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, Plus, Check, ExternalLink, Filter, Database, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Plus, Check, ExternalLink, Filter, Database, ChevronLeft, ChevronRight, X, Eye } from 'lucide-react';
 import { GERMAN_COURSES } from '../data/courses';
 
 const PAGE_SIZE = 24;
@@ -18,6 +18,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [tuitionFilter, setTuitionFilter] = useState('All');
   const [targetIntake, setTargetIntake] = useState('Winter 2027/28');
   const [page, setPage] = useState(1);
+  const [selectedIndex, setSelectedIndex] = useState(null);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/daad_all.json`)
@@ -110,6 +111,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedCourses = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const selectedCourse = selectedIndex !== null ? filtered[selectedIndex] || null : null;
 
   const isTracked = (courseId) =>
     applications.some(
@@ -290,7 +292,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
       {/* Course Cards */}
       <div className="grid-2">
-        {pagedCourses.map((course) => {
+        {pagedCourses.map((course, idxInPage) => {
+          const globalIndex = (page - 1) * PAGE_SIZE + idxInPage;
           const tracked = isTracked(course.id);
           return (
             <div
@@ -372,15 +375,23 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                   borderTop: '1px solid #e2e8f0',
                 }}
               >
-                <a
-                  href={course.portalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary btn-sm"
-                  style={{ textDecoration: 'none' }}
-                >
-                  View Details <ExternalLink size={13} />
-                </a>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setSelectedIndex(globalIndex)}
+                  >
+                    <Eye size={13} /> Details
+                  </button>
+                  <a
+                    href={course.portalUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-secondary btn-sm"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    DAAD <ExternalLink size={13} />
+                  </a>
+                </div>
 
                 <button
                   className={`btn btn-sm ${tracked ? 'btn-success' : 'btn-primary'}`}
@@ -447,6 +458,143 @@ export default function CourseFinderView({ applications, onAddCourse }) {
           >
             Next <ChevronRight size={15} />
           </button>
+        </div>
+      )}
+
+      {/* One-by-One Course Details Modal */}
+      {selectedCourse && (
+        <div className="modal-backdrop" onClick={() => setSelectedIndex(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="card-header" style={{ marginBottom: '12px' }}>
+              <div>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
+                  Course {selectedIndex + 1} of {filtered.length.toLocaleString()} • {selectedCourse.university}
+                </div>
+                <h2 style={{ fontSize: '1.18rem', marginTop: '3px' }}>{selectedCourse.program}</h2>
+              </div>
+              <button className="btn btn-secondary btn-sm" onClick={() => setSelectedIndex(null)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
+              {selectedCourse.degreeType && (
+                <span className="badge badge-amber">{selectedCourse.degreeType}</span>
+              )}
+              <span className="badge badge-blue">{selectedCourse.field}</span>
+              <span className="badge badge-slate">{selectedCourse.language}</span>
+              <span className={`badge ${selectedCourse.isFree ? 'badge-green' : 'badge-amber'}`}>
+                {selectedCourse.isFree ? 'No Tuition Fees' : 'Tuition Applies'}
+              </span>
+            </div>
+
+            <div
+              style={{
+                background: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                padding: '14px',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px 14px',
+                fontSize: '0.84rem',
+                marginBottom: '14px',
+              }}
+            >
+              <div>
+                <strong>City:</strong> {selectedCourse.city}
+              </div>
+              <div>
+                <strong>Duration:</strong> {selectedCourse.duration || 'See DAAD'}
+              </div>
+              <div>
+                <strong>Beginning:</strong> {selectedCourse.beginning || 'See DAAD'}
+              </div>
+              <div>
+                <strong>Online Possible:</strong> {selectedCourse.isOnline ? 'Yes' : 'No / On-campus'}
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <strong>Tuition Details:</strong> {selectedCourse.tuition}
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <strong>Application Deadlines:</strong> {selectedCourse.deadlineText || selectedCourse.deadline}
+              </div>
+            </div>
+
+            {selectedCourse.notes && (
+              <p style={{ fontSize: '0.83rem', color: '#475569', marginBottom: '14px' }}>
+                {selectedCourse.notes}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '10px',
+                paddingTop: '12px',
+                borderTop: '1px solid #e2e8f0',
+              }}
+            >
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  disabled={selectedIndex <= 0}
+                  onClick={() => setSelectedIndex((i) => Math.max(0, i - 1))}
+                >
+                  <ChevronLeft size={14} /> Prev Course
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
+                  disabled={selectedIndex >= filtered.length - 1}
+                  onClick={() => setSelectedIndex((i) => Math.min(filtered.length - 1, i + 1))}
+                >
+                  Next Course <ChevronRight size={14} />
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <a
+                  href={selectedCourse.portalUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary btn-sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  Open DAAD Page <ExternalLink size={13} />
+                </a>
+                <button
+                  className={`btn btn-sm ${isTracked(selectedCourse.id) ? 'btn-success' : 'btn-primary'}`}
+                  disabled={isTracked(selectedCourse.id)}
+                  onClick={() =>
+                    onAddCourse(
+                      {
+                        ...selectedCourse,
+                        channel: selectedCourse.channel || 'Check DAAD / Uni Portal',
+                        deadline:
+                          selectedCourse.deadline ||
+                          (targetIntake === 'Summer 2028' ? '2028-01-15' : '2027-05-31'),
+                        notes: selectedCourse.notes || selectedCourse.deadlineText || '',
+                      },
+                      targetIntake
+                    )
+                  }
+                >
+                  {isTracked(selectedCourse.id) ? (
+                    <>
+                      <Check size={14} /> Tracked
+                    </>
+                  ) : (
+                    <>
+                      <Plus size={14} /> Add ({targetIntake === 'Summer 2028' ? 'SoSe 28' : 'WiSe 27'})
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -31,25 +31,46 @@ async function fetchPage(offset) {
   return res.json();
 }
 
+function cleanText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|li|div|h\d)>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&ldquo;|&rdquo;/gi, '"')
+    .replace(/&lsquo;|&rsquo;/gi, "'")
+    .replace(/&ndash;/gi, '–')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function normalizeCourse(c) {
   const langs = Array.isArray(c.languages) && c.languages.length ? c.languages : ['English'];
-  const tuition = c.tuitionFees || (c.costString ? `${c.costString}` : 'See university website');
-  const beginning = c.beginning || 'See DAAD';
+  const tuition = cleanText(c.tuitionFees) || cleanText(c.costString) || 'See university website';
+  const beginning = cleanText(c.beginning) || 'See DAAD';
   const degreeType = DEGREE_LABELS[c.courseType] || "Master's / Other";
   return {
     id: `daad-${c.id}`,
     daadId: c.id,
     degreeType,
-    university: c.academy || 'German University',
-    program: c.courseName || c.courseNameShort || 'Program',
-    field: c.subject || 'General',
-    city: c.city || 'Germany',
-    language: langs.join(' / '),
+    university: cleanText(c.academy) || 'German University',
+    program: cleanText(c.courseName || c.courseNameShort) || 'Program',
+    field: cleanText(c.subject) || 'General',
+    city: cleanText(c.city) || 'Germany',
+    language: langs.map(cleanText).filter(Boolean).join(' / ') || 'English',
     beginning,
-    duration: c.programmeDuration || 'See DAAD',
+    duration: cleanText(c.programmeDuration) || 'See DAAD',
     tuition,
     isFree: tuition.toLowerCase().includes('no tuition'),
-    deadlineText: c.applicationDeadline || 'Check university portal',
+    deadlineText: cleanText(c.applicationDeadline) || 'Check university portal',
     isOnline: Boolean(c.isCompleteOnlinePossible || c.isElearning),
     portalUrl: c.link
       ? `https://www2.daad.de${c.link}`
