@@ -330,6 +330,30 @@ button, input, select, textarea {
   display: none;
 }
 
+.whatsapp-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 11px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.whatsapp-fab:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+
 .course-filter-grid {
   display: grid;
   grid-template-columns: 2fr 1.2fr 1fr 1fr;
@@ -749,6 +773,12 @@ td {
   .mobile-bottom-btn.active {
     color: var(--accent);
   }
+  .whatsapp-fab {
+    right: 14px;
+    bottom: 72px;
+    padding: 9px 13px;
+    font-size: 0.78rem;
+  }
 }
 
 /* Print Styles for SOP & CV PDF Export */
@@ -756,7 +786,7 @@ td {
   body {
     background: #ffffff;
   }
-  .sidebar, .topbar, .no-print {
+  .sidebar, .topbar, .no-print, .whatsapp-fab, .mobile-bottom-nav {
     display: none !important;
   }
   .main-content {

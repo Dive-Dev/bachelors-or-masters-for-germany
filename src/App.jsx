@@ -16,6 +16,7 @@ import {
   LogOut,
   Cloud,
   MessagesSquare,
+  MessageCircle,
 } from 'lucide-react';
 import { INITIAL_CHECKLIST } from './data/checklist';
 import AuthModal from './components/AuthModal';
@@ -492,6 +493,20 @@ export default function App() {
         </nav>
 
         <div className="sidebar-footer">
+          <a
+            href="https://wa.me/918884986140?text=Hi%2C%20I%20need%20help%20with%20Germany%20Masters%202027%2F28%20applications."
+            target="_blank"
+            rel="noreferrer"
+            className="btn-ghost-dark"
+            style={{
+              textDecoration: 'none',
+              background: 'rgba(22, 163, 74, 0.22)',
+              borderColor: 'rgba(34, 197, 94, 0.45)',
+              color: '#dcfce7',
+            }}
+          >
+            <MessageCircle size={14} /> WhatsApp Help: 8884986140
+          </a>
           <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
             Auto-saved locally in browser
           </div>
@@ -584,6 +599,18 @@ export default function App() {
         onAuthSuccess={handleAuthSuccess}
         currentWorkspace={{ applications, checklist, completedMilestones, sops, cv }}
       />
+
+      {/* Floating WhatsApp Support Button */}
+      <a
+        href="https://wa.me/918884986140?text=Hi%2C%20I%20need%20help%20with%20Germany%20Masters%202027%2F28%20applications."
+        target="_blank"
+        rel="noreferrer"
+        className="whatsapp-fab"
+        title="Send a WhatsApp message for help (+91 8884986140)"
+      >
+        <MessageCircle size={18} />
+        <span>Help on WhatsApp</span>
+      </a>
     </div>
   );
 }

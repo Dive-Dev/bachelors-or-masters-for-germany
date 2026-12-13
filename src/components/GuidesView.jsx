@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Lightbulb, CheckCircle2, ExternalLink } from 'lucide-react';
+import { BookOpen, Lightbulb, CheckCircle2, ExternalLink, MessageCircle } from 'lucide-react';
 import { PROCESS_GUIDES } from '../data/guides';
 
 export default function GuidesView() {
@@ -124,6 +124,36 @@ export default function GuidesView() {
           </a>
           <a href="https://www.coracle.de" target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
             Coracle <ExternalLink size={12} />
+          </a>
+        </div>
+
+        {/* Indian Student WhatsApp Support Callout */}
+        <div
+          style={{
+            marginTop: '14px',
+            padding: '12px 14px',
+            borderRadius: '10px',
+            background: '#ecfdf5',
+            border: '1px solid #a7f3d0',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '10px',
+          }}
+        >
+          <div style={{ fontSize: '0.84rem', color: '#065f46' }}>
+            <strong>Indian Students Helpdesk:</strong> Stuck on APS India (DigiLocker), Uni-Assist
+            VPD, Blocked Account wire transfer, or VFS Visa slots?
+          </div>
+          <a
+            href="https://wa.me/918884986140?text=Hi%2C%20I%20need%20help%20with%20APS%20%2F%20Uni-Assist%20%2F%20Visa%20for%20Germany%20Masters."
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-success btn-sm"
+            style={{ textDecoration: 'none' }}
+          >
+            <MessageCircle size={14} /> WhatsApp +91 8884986140
           </a>
         </div>
       </div>

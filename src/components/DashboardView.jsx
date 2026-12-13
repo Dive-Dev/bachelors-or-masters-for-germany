@@ -54,7 +54,7 @@ export default function DashboardView({
         <div className="hero-banner-overlay">
           <div>
             <span className="badge badge-amber" style={{ marginBottom: '8px' }}>
-              Winter 2027/28 & Summer 2028
+              Built for Indian & International Students • WiSe 2027/28 & SoSe 2028
             </span>
             <h2 style={{ fontSize: '1.55rem', color: '#ffffff', lineHeight: 1.2 }}>
               Your Complete German Master’s Launchpad
@@ -253,10 +253,48 @@ export default function DashboardView({
                 German Grade Converter (Bavarian Formula)
               </div>
             </div>
-            <p style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '14px' }}>
-              Used by Uni-Assist & German universities to convert your CGPA/Percentage to the
-              German 1.0 (best) – 4.0 (pass) scale.
+            <p style={{ fontSize: '0.82rem', color: '#475569', marginBottom: '10px' }}>
+              Used by Uni-Assist & German universities to convert your Indian CGPA/Percentage to
+              the German 1.0 (best) – 4.0 (pass) scale.
             </p>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ fontSize: '0.74rem', padding: '4px 9px' }}
+                onClick={() => {
+                  setMaxGrade(10);
+                  setMinPass(4);
+                  setYourGrade(8.2);
+                }}
+              >
+                CGPA / 10 (Min 4)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ fontSize: '0.74rem', padding: '4px 9px' }}
+                onClick={() => {
+                  setMaxGrade(10);
+                  setMinPass(5);
+                  setYourGrade(8.2);
+                }}
+              >
+                CGPA / 10 (Min 5)
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ fontSize: '0.74rem', padding: '4px 9px' }}
+                onClick={() => {
+                  setMaxGrade(100);
+                  setMinPass(40);
+                  setYourGrade(78);
+                }}
+              >
+                Percentage (100 / 40)
+              </button>
+            </div>
             <div className="grid-3" style={{ gap: '10px' }}>
               <div className="field" style={{ marginBottom: 0 }}>
                 <label>Max Grade</label>

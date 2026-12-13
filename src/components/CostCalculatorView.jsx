@@ -17,6 +17,7 @@ export default function CostCalculatorView() {
   // Part-time student job offset
   const [hoursPerWeek, setHoursPerWeek] = useState(12);
   const [hourlyWage, setHourlyWage] = useState(14.5);
+  const [eurToInr, setEurToInr] = useState(92);
 
   const city = GERMAN_CITIES.find((c) => c.id === cityId) || GERMAN_CITIES[0];
 
@@ -241,6 +242,16 @@ export default function CostCalculatorView() {
                   onChange={(e) => setHourlyWage(e.target.value)}
                 />
               </div>
+              <div className="field" style={{ marginBottom: 0, gridColumn: '1 / -1' }}>
+                <label>EUR → INR Exchange Rate (₹ per €1 for Indian Students)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  className="input"
+                  value={eurToInr}
+                  onChange={(e) => setEurToInr(Math.max(1, Number(e.target.value)))}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -271,7 +282,7 @@ export default function CostCalculatorView() {
                   €{monthlyTotalWithTuition.toLocaleString()}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: '#3b82f6' }}>
-                  Living: €{monthlyLiving} + Tuition: €{tuitionMonthly}/mo
+                  ≈ ₹{Math.round(monthlyTotalWithTuition * eurToInr).toLocaleString('en-IN')}/mo • Living: €{monthlyLiving}
                 </div>
               </div>
 
@@ -290,7 +301,7 @@ export default function CostCalculatorView() {
                   €{annualTotal.toLocaleString()}
                 </div>
                 <div style={{ fontSize: '0.76rem', color: '#64748b' }}>
-                  Sem fee ~€{city.semesterFee}/sem included
+                  ≈ ₹{Math.round(annualTotal * eurToInr).toLocaleString('en-IN')} • Blocked A/c €11,904 ≈ ₹{Math.round(11904 * eurToInr).toLocaleString('en-IN')}
                 </div>
               </div>
             </div>
