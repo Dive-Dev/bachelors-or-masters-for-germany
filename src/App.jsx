@@ -431,7 +431,7 @@ export default function App() {
           />
         );
       case 'guides':
-        return <GuidesView />;
+        return <GuidesView studyLevel={studyLevel} />;
       case 'calculator':
         return <CostCalculatorView />;
       case 'community':

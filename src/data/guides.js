@@ -1,13 +1,13 @@
-export const PROCESS_GUIDES = [
+export const BACHELOR_GUIDES = [
   {
-    id: 'bachelor-entry',
+    id: 'ug-entry',
     title: "Bachelor's Entry: Anabin, Studienkolleg & TestAS",
-    badge: "Bachelor's Entry",
-    summary: 'Essential roadmap for 12th-grade / undergraduate applicants (direct admission vs. 1-year Studienkolleg).',
+    badge: 'Eligibility & Studienkolleg',
+    summary: 'Complete roadmap for 12th-grade / undergraduate applicants (direct admission vs. 1-year Studienkolleg).',
     steps: [
       {
         heading: '1. Check Direct Entry vs. Studienkolleg (Anabin)',
-        body: 'In India, a standard 12th-grade certificate alone does not grant direct Bachelor’s entry in Germany. You qualify for direct entry if you have: (a) completed 1 year of a recognized Bachelor’s degree in India in a related field, OR (b) qualified JEE Advanced. Otherwise, you apply for a 1-year Studienkolleg (T-Kurs for Engineering/CS, W-Kurs for Business, M-Kurs for Medicine).',
+        body: 'With an Indian 12th-grade certificate (CBSE/ISC/State Board), you qualify for direct Bachelor’s entry if you have: (a) completed 1 full year of a recognized Bachelor’s degree in India in a related field, OR (b) qualified JEE Advanced. Otherwise, you apply for a 1-year Studienkolleg (T-Kurs for Engineering/CS, W-Kurs for Business, M-Kurs for Medicine).',
       },
       {
         heading: '2. Language Requirements (German vs. English)',
@@ -15,21 +15,139 @@ export const PROCESS_GUIDES = [
       },
       {
         heading: '3. Take TestAS (Strongly Recommended)',
-        body: 'TestAS is a standardized aptitude test for international Bachelor’s applicants. Many universities award bonus admission points for a strong TestAS score.',
+        body: 'TestAS is a standardized aptitude test for international Bachelor’s applicants. Many German universities award bonus admission points or require it for non-EU Bachelor’s seats.',
       },
       {
-        heading: '4. Apply for APS & Uni-Assist Early',
-        body: 'Indian Bachelor’s & Studienkolleg applicants must obtain an APS certificate (aps-india.de) with 10th/12th marksheets and 1st-year transcripts (if applicable) before applying for the visa.',
+        heading: '4. Pass the Studienkolleg Entrance Exam (Aufnahmeprüfung)',
+        body: 'If entering via Studienkolleg, you will sit an entrance test (usually German + Mathematics for T/W-Kurs). After 1 year, you take the Feststellungsprüfung (FSP) to enter any German public university.',
       },
     ],
     tips: [
-      'Public Studienkollegs are tuition-free (only ~€100–€350 semester fee), but you must pass an entrance exam (Aufnahmeprüfung) in German & Math.',
-      'Start learning German (A1 → B2) early — it dramatically expands your Bachelor’s options in Germany.',
+      'Public Studienkollegs are tuition-free (only ~€100–€350 semester fee).',
+      'Start learning German (A1 → B2) early — it multiplies your Bachelor’s options in Germany.',
     ],
   },
   {
+    id: 'ug-portals',
+    title: "Bachelor's: Direct University Portals & Hochschulstart",
+    badge: 'University Portals',
+    summary: 'How to apply directly on German university portals and via DoSV / Hochschulstart for Bachelor’s degrees.',
+    steps: [
+      {
+        heading: '1. Check NC (Numerus Clausus) vs. Open Admission',
+        body: 'Many German Bachelor’s programs are "zulassungsfrei" (open admission if you meet eligibility + language), while popular ones (CS, Business, Medicine) have an NC grade cutoff.',
+      },
+      {
+        heading: '2. Register on Hochschulstart (DoSV) if Required',
+        body: 'For NC-restricted Bachelor’s programs at participating universities, you may need a Hochschulstart BID/BAN ID alongside your Uni-Assist or university portal application.',
+      },
+      {
+        heading: '3. Upload School & Eligibility Documents',
+        body: 'Upload your 10th & 12th marksheets, passing certificates, 1st-year college transcript or JEE Advanced scorecard (if applicable), language certificate, and APS.',
+      },
+    ],
+    tips: [
+      'Winter deadlines are typically July 15 (earlier May 31 for some non-EU tracks); Summer deadlines are usually January 15.',
+    ],
+  },
+  {
+    id: 'ug-uni-assist',
+    title: "Bachelor's: Applying via Uni-Assist",
+    badge: 'Uni-Assist',
+    summary: 'Using my.uni-assist.de for Bachelor’s & Studienkolleg applications and VPD.',
+    steps: [
+      {
+        heading: '1. Standard vs. VPD for Bachelor’s',
+        body: 'Uni-Assist converts your 12th-grade / 1st-year marks into the German 1.0–4.0 grade scale and verifies whether you qualify for direct Bachelor’s entry or Studienkolleg.',
+      },
+      {
+        heading: '2. Upload Core School Documents Once',
+        body: 'Upload 10th/12th marksheets, school leaving certificate, 1st-year transcript (if applicable), TestAS, IELTS/Goethe/TestDaF, and APS certificate.',
+      },
+      {
+        heading: '3. Pay Fees & Submit 6 Weeks Early',
+        body: '€75 for the first application + €30 per additional application in the same semester. Processing takes 4–6 weeks.',
+      },
+    ],
+    tips: [
+      'Always include your board’s grading/passing scale if it is not printed on the 12th marksheet.',
+    ],
+  },
+  {
+    id: 'ug-aps',
+    title: "Bachelor's: APS India Certificate",
+    badge: 'APS India',
+    summary: 'How 12th-pass, 1st-year UG, and Studienkolleg applicants from India get APS.',
+    steps: [
+      {
+        heading: '1. Register on aps-india.de',
+        body: 'Create your APS account, select the appropriate undergraduate/Studienkolleg category, and pay the ₹18,000 verification fee.',
+      },
+      {
+        heading: '2. Submit 10th, 12th & TestAS / 1st-Year Docs',
+        body: 'Provide your 10th/12th marksheets via DigiLocker, TestAS score (if taken), language certificates, and 1st-year college transcripts if applying for direct Bachelor’s entry.',
+      },
+      {
+        heading: '3. Receive Digital APS PDF',
+        body: 'Processing takes 4–8+ weeks. You will need the QR-coded APS PDF for universities and your VFS Student Visa.',
+      },
+    ],
+    tips: [
+      'Apply for APS as soon as your 12th board results (and TestAS, if taking it) are ready.',
+    ],
+  },
+  {
+    id: 'ug-visa',
+    title: "Bachelor's & Studienkolleg: Student Visa (Type D)",
+    badge: 'Student Visa',
+    summary: 'VFS & Embassy visa process for Bachelor’s and Studienkolleg admits.',
+    steps: [
+      {
+        heading: '1. Gather Visa Documents',
+        body: 'Admission letter (or Studienkolleg Aufnahmeprüfung invitation), Blocked Account confirmation, German Health Insurance, APS certificate, 10th/12th marksheets, language certificate, CV, and Motivation Letter.',
+      },
+      {
+        heading: '2. Book VFS / CSP Appointment & Fill VIDEX',
+        body: 'Book your National Visa (Type D) slot early, complete the VIDEX form online, and bring biometric photos (35x45mm).',
+      },
+      {
+        heading: '3. Arrival, Anmeldung & Residence Permit',
+        body: 'Complete city address registration (Anmeldung) within 14 days of landing, activate your Blocked Account, and apply for your Aufenthaltstitel.',
+      },
+    ],
+    tips: [
+      'If you are going for a Studienkolleg entrance exam first, apply for the appropriate Studienkolleg/applicant visa category listed on your German mission’s checklist.',
+    ],
+  },
+  {
+    id: 'ug-blocked-account',
+    title: "Bachelor's: Blocked Account (Sperrkonto)",
+    badge: 'Blocked Account',
+    summary: 'Opening and funding the €11,904/year Blocked Account for Bachelor’s & Studienkolleg students.',
+    steps: [
+      {
+        heading: '1. Standard Amount (€11,904/year = €992/month)',
+        body: 'Proves to the German Embassy you can cover your first year of living expenses. Check Auswärtiges Amt for any annual BAföG rate updates.',
+      },
+      {
+        heading: '2. Choose a Provider (Expatrio / Coracle / Fintiba)',
+        body: 'Value packages bundle Blocked Account + German Public Health Insurance (TK/AOK) + free incoming travel insurance.',
+      },
+      {
+        heading: '3. Transfer Funds & Download Sperrvermerk',
+        body: 'Transfer via Indian bank wire/Forex, download your official Blocking Confirmation PDF for the visa, and activate monthly payouts after landing in Germany.',
+      },
+    ],
+    tips: [
+      'Under-18 Bachelor’s students may need parental consent / guardian forms when opening a Blocked Account and booking a visa.',
+    ],
+  },
+];
+
+export const MASTER_GUIDES = [
+  {
     id: 'uni-sites',
-    title: 'Applying on Direct University Portals',
+    title: "Master's: Applying on Direct University Portals",
     badge: 'Direct Portals',
     summary: 'How to apply directly on portals like TUMonline, RWTHonline, C@MPUS (Stuttgart), KIT, and FAU campo.',
     steps: [
@@ -61,7 +179,7 @@ export const PROCESS_GUIDES = [
   },
   {
     id: 'uni-assist',
-    title: 'Applying via Uni-Assist',
+    title: "Master's: Applying via Uni-Assist",
     badge: 'Uni-Assist',
     summary: 'Complete guide to using my.uni-assist.de for Standard Applications and VPD.',
     steps: [
@@ -74,7 +192,7 @@ export const PROCESS_GUIDES = [
         body: 'On my.uni-assist.de, upload your passport, 10th/12th marksheets, Bachelor transcripts, degree/provisional, grading scale, IELTS/TOEFL, and APS certificate. You only upload these once.',
       },
       {
-        heading: '3. Select Winter Semester 2027/28 Courses',
+        heading: '3. Select Winter 2027/28 or Summer 2028 Courses',
         body: 'Search for each target program, answer university-specific questions (e.g., motivation questions or module descriptions), and upload program-specific SOP/CV/LORs.',
       },
       {
@@ -93,13 +211,13 @@ export const PROCESS_GUIDES = [
   },
   {
     id: 'aps',
-    title: 'APS Certificate (Akademische Prüfstelle)',
-    badge: 'APS',
-    summary: 'Mandatory academic verification for applicants from India, China, and Vietnam.',
+    title: "Master's: APS Certificate (Akademische Prüfstelle)",
+    badge: 'APS India',
+    summary: 'Mandatory academic verification for Master’s applicants from India, China, and Vietnam.',
     steps: [
       {
         heading: '1. Who Needs APS?',
-        body: 'Students with degrees from India, China, or Vietnam must obtain an APS certificate before applying to most German universities and before applying for a German student visa.',
+        body: 'Students with Bachelor’s degrees from India, China, or Vietnam must obtain an APS certificate before applying to most German universities and before applying for a German student visa.',
       },
       {
         heading: '2. Register Online & Pay Fee',
@@ -115,15 +233,15 @@ export const PROCESS_GUIDES = [
       },
     ],
     tips: [
-      'Apply for APS in December 2026 – January 2027! Waiting until March can cause you to miss early university deadlines.',
+      'Apply for APS 3–4 months before your deadlines! Waiting until March can cause you to miss early university deadlines.',
       'If your 8th semester is not finished yet, you can apply for APS using your 6th or 7th semester transcripts.',
     ],
   },
   {
     id: 'visa',
-    title: 'German Student Visa (National Visa Type D)',
+    title: "Master's: German Student Visa (National Visa Type D)",
     badge: 'Student Visa',
-    summary: 'Step-by-step guide from Admission Letter to Visa Stamping.',
+    summary: 'Step-by-step guide from Master’s Admission Letter to Visa Stamping.',
     steps: [
       {
         heading: '1. Gather Core Visa Documents',
@@ -131,7 +249,7 @@ export const PROCESS_GUIDES = [
       },
       {
         heading: '2. Book VFS / German Embassy Appointment Early',
-        body: 'Visa slots fill up fast between June and September. Book as soon as you receive your first solid admit (or join the waitlist via VFS/CSP portal depending on your jurisdiction).',
+        body: 'Visa slots fill up fast between June and September (and Jan–Feb for Summer intake). Book as soon as you receive your first solid admit.',
       },
       {
         heading: '3. Fill VIDEX Form & Prepare Copies',
@@ -147,19 +265,19 @@ export const PROCESS_GUIDES = [
       },
     ],
     tips: [
-      'Check if your country uses Germany’s Consular Services Portal (CSP) for online document pre-check before the VFS visit.',
+      'Check if your jurisdiction uses Germany’s Consular Services Portal (CSP) for online document pre-check before the VFS visit.',
       'Make sure your incoming travel health insurance covers the exact date you land in Germany until your semester/public insurance starts.',
     ],
   },
   {
     id: 'blocked-account',
-    title: 'Blocked Account (Sperrkonto)',
+    title: "Master's: Blocked Account (Sperrkonto)",
     badge: 'Blocked Account',
     summary: 'Everything about the €11,904/year proof of financial resources, providers, and activation.',
     steps: [
       {
         heading: '1. What is a Blocked Account?',
-        body: 'A special German bank account that proves to the German Embassy you can fund your first year of living expenses. Currently, the standard reference amount is €11,904/year (€992/month) — always double-check Auswärtiges Amt for any 2027 BAföG rate adjustment.',
+        body: 'A special German bank account that proves to the German Embassy you can fund your first year of living expenses. Currently, the standard reference amount is €11,904/year (€992/month) — always double-check Auswärtiges Amt for any annual BAföG rate adjustment.',
       },
       {
         heading: '2. Choose a Provider',
