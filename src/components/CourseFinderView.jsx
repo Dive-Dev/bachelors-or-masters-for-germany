@@ -17,6 +17,14 @@ function cleanDisplayText(raw) {
     .replace(/&lsquo;|&rsquo;/gi, "'")
     .replace(/&ndash;/gi, '–')
     .replace(/&mdash;/gi, '—')
+    .replace(/&auml;/g, 'ä')
+    .replace(/&Auml;/g, 'Ä')
+    .replace(/&ouml;/g, 'ö')
+    .replace(/&Ouml;/g, 'Ö')
+    .replace(/&uuml;/g, 'ü')
+    .replace(/&Uuml;/g, 'Ü')
+    .replace(/&szlig;/g, 'ß')
+    .replace(/&euro;/gi, '€')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -38,7 +46,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [selectedIndex, setSelectedIndex] = useState(null);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/daad_all.json?v=2`, { cache: 'no-store' })
+    fetch(`${import.meta.env.BASE_URL}data/daad_all.json?v=3`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.courses?.length) {
@@ -329,9 +337,11 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                 >
                   <div>
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
-                      {course.university} • {course.city}
+                      {cleanDisplayText(course.university)} • {cleanDisplayText(course.city)}
                     </div>
-                    <h3 style={{ fontSize: '1.01rem', marginTop: '3px' }}>{course.program}</h3>
+                    <h3 style={{ fontSize: '1.01rem', marginTop: '3px' }}>
+                      {cleanDisplayText(course.program)}
+                    </h3>
                   </div>
                   <span className={`badge ${course.isFree ? 'badge-green' : 'badge-amber'}`}>
                     {course.isFree ? 'No Tuition' : 'Tuition'}
@@ -366,10 +376,10 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                   }}
                 >
                   <div>
-                    <strong>Beginning:</strong> {course.beginning || 'Check university'}
+                    <strong>Beginning:</strong> {cleanDisplayText(course.beginning || 'Check university')}
                   </div>
                   <div>
-                    <strong>Tuition:</strong> {course.tuition}
+                    <strong>Tuition:</strong> {cleanDisplayText(course.tuition)}
                   </div>
                   <div>
                     <strong>Deadline Info:</strong>{' '}
