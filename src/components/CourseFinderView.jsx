@@ -273,13 +273,10 @@ export default function CourseFinderView({ applications, onAddCourse }) {
           <h3 style={{ fontSize: '0.98rem', color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: '7px' }}>
             <Database size={17} />
             {daadCourses.length > 0
-              ? `Full DAAD Database Loaded (${daadCourses.length.toLocaleString()} Programs)`
+              ? `German University Course Finder (${daadCourses.length.toLocaleString()} Programs)`
               : 'German Course Finder'}
           </h3>
           <p style={{ fontSize: '0.82rem', color: '#1e40af', marginTop: '2px' }}>
-            {syncedAt
-              ? `Synced from DAAD International Programmes (${new Date(syncedAt).toLocaleDateString()}). `
-              : ''}
             Select multiple checkboxes across Degree, Subject, City, Language, Intake & Tuition.
           </p>
         </div>
