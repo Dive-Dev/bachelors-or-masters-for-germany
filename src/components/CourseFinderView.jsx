@@ -58,7 +58,6 @@ function countOptions(list, extractor) {
 export default function CourseFinderView({ applications, onAddCourse }) {
   const [sourceMode, setSourceMode] = useState('daad'); // 'daad' | 'curated'
   const [daadCourses, setDaadCourses] = useState([]);
-  const [syncedAt, setSyncedAt] = useState('');
   const [loadingDaad, setLoadingDaad] = useState(true);
 
   const [query, setQuery] = useState('');
@@ -80,7 +79,6 @@ export default function CourseFinderView({ applications, onAddCourse }) {
       .then((data) => {
         if (data?.courses?.length) {
           setDaadCourses(data.courses);
-          setSyncedAt(data.syncedAt || '');
         }
       })
       .catch(() => {})

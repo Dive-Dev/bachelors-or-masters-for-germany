@@ -177,9 +177,9 @@ export default function DashboardView({
             >
               <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
-                <strong>Right Now (Dec 2026):</strong> Ideal time to shortlist courses, book
+                <strong>First Priority:</strong> Ideal time to shortlist courses, book
                 IELTS/TOEFL + GRE, and submit your <strong>APS Certificate</strong> application
-                before the Jan–Mar rush.
+                early before the rush.
               </div>
             </div>
           )}
