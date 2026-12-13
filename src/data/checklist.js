@@ -28,4 +28,6 @@ export const INITIAL_CHECKLIST = [
   { id: 'doc-18', category: 'Finance & Visa', title: 'Blocked Account (Sperrkonto) Confirmation (€11,904/yr ref)', required: true, done: false, note: 'Expatrio / Coracle / Fintiba' },
   { id: 'doc-19', category: 'Finance & Visa', title: 'German Health Insurance (TK / AOK + Incoming Travel Insurance)', required: true, done: false, note: 'Often bundled with Blocked Account' },
   { id: 'doc-20', category: 'Finance & Visa', title: 'VIDEX Visa Form, Biometric Photos & Visa Fee Payment', required: true, done: false, note: 'Book VFS / Consulate appointment early' },
+  { id: 'doc-21', category: 'Academic', title: "1st-Year College Transcript / JEE Advanced / Studienkolleg FSP (Bachelor's only)", required: false, done: false, note: "Required for Bachelor's direct entry or Studienkolleg route" },
+  { id: 'doc-22', category: 'Language & Tests', title: "TestAS Score Report (Recommended for Bachelor's)", required: false, done: false, note: 'Boosts Bachelor’s admission ranking at many universities' },
 ];

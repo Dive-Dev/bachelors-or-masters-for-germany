@@ -10,9 +10,15 @@ import {
   AlertCircle,
   ArrowRight,
 } from 'lucide-react';
-import { WINTER_2027_TIMELINE, SUMMER_2028_TIMELINE } from '../data/timeline';
+import {
+  WINTER_2027_TIMELINE,
+  SUMMER_2028_TIMELINE,
+  BACHELOR_WINTER_2027_TIMELINE,
+  BACHELOR_SUMMER_2028_TIMELINE,
+} from '../data/timeline';
 
 export default function DashboardView({
+  studyLevel = 'masters',
   applications,
   checklist,
   completedMilestones,
@@ -37,7 +43,13 @@ export default function DashboardView({
 
   const germanGrade = computeGermanGrade();
   const activeTimeline =
-    roadmapIntake === 'summer2028' ? SUMMER_2028_TIMELINE : WINTER_2027_TIMELINE;
+    studyLevel === 'bachelors'
+      ? roadmapIntake === 'summer2028'
+        ? BACHELOR_SUMMER_2028_TIMELINE
+        : BACHELOR_WINTER_2027_TIMELINE
+      : roadmapIntake === 'summer2028'
+      ? SUMMER_2028_TIMELINE
+      : WINTER_2027_TIMELINE;
   const docsDone = checklist.filter((d) => d.done).length;
   const docsPct = Math.round((docsDone / Math.max(checklist.length, 1)) * 100);
   const timelineDone = activeTimeline.filter((t) => completedMilestones.includes(t.id)).length;
@@ -54,14 +66,15 @@ export default function DashboardView({
         <div className="hero-banner-overlay">
           <div>
             <span className="badge badge-amber" style={{ marginBottom: '8px' }}>
-              Built for Indian & International Students • WiSe 2027/28 & SoSe 2028
+              {studyLevel === 'bachelors' ? "Bachelor's & Studienkolleg" : "Master's (M.Sc. / M.A.)"} • Indian & International Students
             </span>
             <h2 style={{ fontSize: '1.55rem', color: '#ffffff', lineHeight: 1.2 }}>
-              Your Complete German Master’s Launchpad
+              Your Complete German {studyLevel === 'bachelors' ? "Bachelor's" : "Master's"} Launchpad
             </h2>
             <p style={{ fontSize: '0.88rem', color: '#e2e8f0', marginTop: '6px', maxWidth: '580px' }}>
-              Plan your 2027/28 timelines, craft German-style SOPs & CVs, track Uni-Assist & direct
-              applications, and budget your move across Germany.
+              {studyLevel === 'bachelors'
+                ? 'Check Anabin & Studienkolleg eligibility, prepare TestAS & APS, craft your Motivation Letter & CV, and budget your move.'
+                : 'Plan your 2027/28 timelines, craft German-style SOPs & CVs, track Uni-Assist & direct applications, and budget your move across Germany.'}
             </p>
           </div>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -177,9 +190,10 @@ export default function DashboardView({
             >
               <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>
-                <strong>First Priority:</strong> Ideal time to shortlist courses, book
-                IELTS/TOEFL + GRE, and submit your <strong>APS Certificate</strong> application
-                early before the rush.
+                <strong>First Priority:</strong>{' '}
+                {studyLevel === 'bachelors'
+                  ? 'Verify Anabin eligibility (1-yr Indian college / JEE Advanced vs. Studienkolleg), start German/IELTS prep, and apply for APS India early.'
+                  : 'Ideal time to shortlist courses, book IELTS/TOEFL + GRE, and submit your APS Certificate application early before the rush.'}
               </div>
             </div>
           )}

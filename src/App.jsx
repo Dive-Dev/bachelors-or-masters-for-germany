@@ -107,6 +107,7 @@ const NAV_ITEMS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [studyLevel, setStudyLevel] = useState(() => localStorage.getItem('gm_study_level') || 'masters'); // 'masters' | 'bachelors'
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
@@ -132,6 +133,10 @@ export default function App() {
   const [sops, setSops] = useState(saved?.sops || DEFAULT_SOP);
   const [activeSopId, setActiveSopId] = useState(saved?.sops?.[0]?.id || 'sop-1');
   const [cv, setCv] = useState(saved?.cv || DEFAULT_CV);
+
+  useEffect(() => {
+    localStorage.setItem('gm_study_level', studyLevel);
+  }, [studyLevel]);
 
   useEffect(() => {
     try {
@@ -346,6 +351,7 @@ export default function App() {
       case 'dashboard':
         return (
           <DashboardView
+            studyLevel={studyLevel}
             applications={applications}
             checklist={checklist}
             completedMilestones={completedMilestones}
@@ -357,6 +363,7 @@ export default function App() {
       case 'courses':
         return (
           <CourseFinderView
+            studyLevel={studyLevel}
             applications={applications}
             onAddCourse={handleAddCourseToTracker}
           />
@@ -375,6 +382,7 @@ export default function App() {
       case 'sop':
         return (
           <SopBuilderView
+            studyLevel={studyLevel}
             sops={sops}
             activeSopId={activeSopId}
             setActiveSopId={setActiveSopId}
@@ -451,8 +459,8 @@ export default function App() {
             <div className="brand">
               <div className="brand-flag" />
               <div>
-                <div className="brand-title">Germany Masters</div>
-                <div className="brand-sub">Winter Intake 2027/28</div>
+                <div className="brand-title">Germany Study Hub</div>
+                <div className="brand-sub">Bachelor’s & Master’s 2027/28</div>
               </div>
             </div>
             <button
@@ -462,6 +470,41 @@ export default function App() {
             >
               <X size={20} />
             </button>
+          </div>
+          {/* Two Sections Switcher: Bachelor's vs Master's */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '6px',
+              marginTop: '14px',
+              background: 'rgba(255,255,255,0.06)',
+              padding: '4px',
+              borderRadius: '10px',
+            }}
+          >
+            {[
+              { id: 'bachelors', label: "Bachelor's" },
+              { id: 'masters', label: "Master's" },
+            ].map((lvl) => (
+              <button
+                key={lvl.id}
+                type="button"
+                onClick={() => setStudyLevel(lvl.id)}
+                style={{
+                  border: 'none',
+                  borderRadius: '7px',
+                  padding: '6px 8px',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: studyLevel === lvl.id ? '#2563eb' : 'transparent',
+                  color: studyLevel === lvl.id ? '#ffffff' : '#94a3b8',
+                }}
+              >
+                {lvl.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -541,12 +584,45 @@ export default function App() {
             <div>
               <div className="page-title">{currentNav.label}</div>
               <div className="page-subtitle">
-                Complete Workspace for German Master’s Admissions (WiSe 2027/28)
+                Complete Workspace for German {studyLevel === 'bachelors' ? "Bachelor's" : "Master's"} Admissions (WiSe 2027/28 & SoSe 2028)
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div
+              className="hide-mobile"
+              style={{
+                display: 'inline-flex',
+                background: '#f1f5f9',
+                padding: '3px',
+                borderRadius: '999px',
+                border: '1px solid #e2e8f0',
+              }}
+            >
+              {[
+                { id: 'bachelors', label: "Bachelor's" },
+                { id: 'masters', label: "Master's" },
+              ].map((lvl) => (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  onClick={() => setStudyLevel(lvl.id)}
+                  style={{
+                    border: 'none',
+                    borderRadius: '999px',
+                    padding: '4px 12px',
+                    fontSize: '0.77rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: studyLevel === lvl.id ? '#2563eb' : 'transparent',
+                    color: studyLevel === lvl.id ? '#ffffff' : '#475569',
+                  }}
+                >
+                  {lvl.label}
+                </button>
+              ))}
+            </div>
             <div className="topbar-pill hide-mobile">WiSe 2027 & SoSe 2028</div>
             {user ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

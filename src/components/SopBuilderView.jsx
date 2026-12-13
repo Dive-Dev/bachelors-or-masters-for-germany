@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
 import { Plus, Printer, Download, Copy, Check, Trash2, Sparkles } from 'lucide-react';
 
-export default function SopBuilderView({ sops, activeSopId, setActiveSopId, onCreateSop, onUpdateSop, onDeleteSop }) {
+export default function SopBuilderView({
+  studyLevel = 'masters',
+  sops,
+  activeSopId,
+  setActiveSopId,
+  onCreateSop,
+  onUpdateSop,
+  onDeleteSop,
+}) {
   const [copied, setCopied] = useState(false);
 
   const activeSop = sops.find((s) => s.id === activeSopId) || sops[0];
@@ -173,18 +181,30 @@ export default function SopBuilderView({ sops, activeSopId, setActiveSopId, onCr
             </div>
 
             <div className="field">
-              <label>2. Academic Background, Key Coursework & Thesis/Projects (200–250 words)</label>
+              <label>
+                {studyLevel === 'bachelors'
+                  ? '2. School Academics (10th/12th), Olympiads & Projects (200–250 words)'
+                  : '2. Academic Background, Key Coursework & Thesis/Projects (200–250 words)'}
+              </label>
               <textarea
                 className="textarea"
                 style={{ minHeight: '115px' }}
                 value={activeSop.academics}
                 onChange={(e) => updateField('academics', e.target.value)}
-                placeholder="Highlight relevant Bachelor subjects (with grades/ECTS relevance), your Bachelor thesis, and 1–2 major technical projects with measurable outcomes..."
+                placeholder={
+                  studyLevel === 'bachelors'
+                    ? 'Highlight your 12th subjects (Math/Physics/CS/Commerce), TestAS/JEE/1st-year college performance, and school projects...'
+                    : 'Highlight relevant Bachelor subjects (with grades/ECTS relevance), your Bachelor thesis, and 1–2 major technical projects with measurable outcomes...'
+                }
               />
             </div>
 
             <div className="field">
-              <label>3. Industry / Research Experience (150–200 words)</label>
+              <label>
+                {studyLevel === 'bachelors'
+                  ? '3. Extracurriculars, Coding/Lab Initiatives & Internships (150–200 words)'
+                  : '3. Industry / Research Experience (150–200 words)'}
+              </label>
               <textarea
                 className="textarea"
                 value={activeSop.experience}

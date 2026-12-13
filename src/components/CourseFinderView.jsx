@@ -55,13 +55,15 @@ function countOptions(list, extractor) {
     .map(([value, count]) => ({ value, count }));
 }
 
-export default function CourseFinderView({ applications, onAddCourse }) {
+export default function CourseFinderView({ studyLevel = 'masters', applications, onAddCourse }) {
   const [sourceMode, setSourceMode] = useState('daad'); // 'daad' | 'curated'
   const [daadCourses, setDaadCourses] = useState([]);
   const [loadingDaad, setLoadingDaad] = useState(true);
 
   const [query, setQuery] = useState('');
-  const [selectedDegrees, setSelectedDegrees] = useState([]);
+  const [selectedDegrees, setSelectedDegrees] = useState(() =>
+    studyLevel === 'bachelors' ? ["Bachelor's", 'Preparatory Course'] : ["Master's"]
+  );
   const [selectedFields, setSelectedFields] = useState([]);
   const [selectedCities, setSelectedCities] = useState([]);
   const [selectedLanguages, setSelectedLanguages] = useState([]);
@@ -72,6 +74,12 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [targetIntake, setTargetIntake] = useState('Winter 2027/28');
   const [page, setPage] = useState(1);
   const [selectedIndex, setSelectedIndex] = useState(null);
+
+  useEffect(() => {
+    setSelectedDegrees(
+      studyLevel === 'bachelors' ? ["Bachelor's", 'Preparatory Course'] : ["Master's"]
+    );
+  }, [studyLevel]);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/daad_all.json?v=3`, { cache: 'no-store' })

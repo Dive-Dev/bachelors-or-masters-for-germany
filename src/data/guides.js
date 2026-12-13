@@ -1,5 +1,33 @@
 export const PROCESS_GUIDES = [
   {
+    id: 'bachelor-entry',
+    title: "Bachelor's Entry: Anabin, Studienkolleg & TestAS",
+    badge: "Bachelor's Entry",
+    summary: 'Essential roadmap for 12th-grade / undergraduate applicants (direct admission vs. 1-year Studienkolleg).',
+    steps: [
+      {
+        heading: '1. Check Direct Entry vs. Studienkolleg (Anabin)',
+        body: 'In India, a standard 12th-grade certificate alone does not grant direct Bachelor’s entry in Germany. You qualify for direct entry if you have: (a) completed 1 year of a recognized Bachelor’s degree in India in a related field, OR (b) qualified JEE Advanced. Otherwise, you apply for a 1-year Studienkolleg (T-Kurs for Engineering/CS, W-Kurs for Business, M-Kurs for Medicine).',
+      },
+      {
+        heading: '2. Language Requirements (German vs. English)',
+        body: 'Most public German Bachelor’s programs and Studienkollegs are taught in German (requiring B1/B2 for Studienkolleg, C1 / TestDaF / DSH for Bachelor’s). Around 360+ international Bachelor’s programs are taught in English (requiring IELTS 6.0–6.5+).',
+      },
+      {
+        heading: '3. Take TestAS (Strongly Recommended)',
+        body: 'TestAS is a standardized aptitude test for international Bachelor’s applicants. Many universities award bonus admission points for a strong TestAS score.',
+      },
+      {
+        heading: '4. Apply for APS & Uni-Assist Early',
+        body: 'Indian Bachelor’s & Studienkolleg applicants must obtain an APS certificate (aps-india.de) with 10th/12th marksheets and 1st-year transcripts (if applicable) before applying for the visa.',
+      },
+    ],
+    tips: [
+      'Public Studienkollegs are tuition-free (only ~€100–€350 semester fee), but you must pass an entrance exam (Aufnahmeprüfung) in German & Math.',
+      'Start learning German (A1 → B2) early — it dramatically expands your Bachelor’s options in Germany.',
+    ],
+  },
+  {
     id: 'uni-sites',
     title: 'Applying on Direct University Portals',
     badge: 'Direct Portals',

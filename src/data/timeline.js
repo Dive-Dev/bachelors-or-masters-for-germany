@@ -138,3 +138,90 @@ export const SUMMER_2028_TIMELINE = [
       'Complete Immatrikulation, secure WG/dorm housing, fly to Germany, complete Anmeldung within 14 days, and start Summer Semester 2028 in April 2028.',
   },
 ];
+
+export const BACHELOR_WINTER_2027_TIMELINE = [
+  {
+    id: 'ug-w1',
+    phase: 'Phase 1 • Eligibility',
+    title: 'Check Direct Entry vs. Studienkolleg (Anabin)',
+    category: 'Eligibility',
+    urgent: true,
+    details:
+      'For Indian 12th-pass students: you need either 1 year of a recognized Bachelor’s degree in India, JEE Advanced qualification, or a 1-year Studienkolleg (T-Kurs / W-Kurs / M-Kurs) in Germany before starting a German Bachelor’s.',
+  },
+  {
+    id: 'ug-w2',
+    phase: 'Phase 2 • Tests & APS',
+    title: 'Take TestAS, Language Exams & Apply for APS',
+    category: 'Tests & APS',
+    urgent: true,
+    details:
+      'Take IELTS/TOEFL (for English-taught Bachelor’s) or Goethe B1/B2/TestDaF (for German-taught & Studienkolleg). Book TestAS (boosts admission score) and apply for APS India early.',
+  },
+  {
+    id: 'ug-w3',
+    phase: 'Phase 3 • Applications',
+    title: 'Apply via Uni-Assist / Direct Portals (May 31 – Jul 15)',
+    category: 'Applications',
+    urgent: false,
+    details:
+      'Submit 10th/12th marksheets, 1st-year college transcript (or JEE/Studienkolleg docs), Motivation Letter, Tabular CV, and APS certificate before deadlines.',
+  },
+  {
+    id: 'ug-w4',
+    phase: 'Phase 4 • Finance & Visa',
+    title: 'Blocked Account, Health Insurance & Student Visa',
+    category: 'Finance & Visa',
+    urgent: false,
+    details:
+      'Open Blocked Account (€11,904/yr reference), arrange German health insurance (TK/AOK), and book your VFS Student Visa / Studienkolleg Visa appointment.',
+  },
+  {
+    id: 'ug-w5',
+    phase: 'Sep – Oct 2027',
+    title: 'Enrollment, Dorms & Arrival in Germany',
+    category: 'Arrival',
+    urgent: false,
+    details:
+      'Pay Semesterbeitrag, complete Immatrikulation, register city address (Anmeldung), and start classes in October 2027.',
+  },
+];
+
+export const BACHELOR_SUMMER_2028_TIMELINE = [
+  {
+    id: 'ug-s1',
+    phase: 'May – Aug 2027',
+    title: 'Check Summer 2028 Bachelor’s & Studienkolleg Openings',
+    category: 'Research',
+    urgent: false,
+    details:
+      'Verify on Course Finder & DAAD which Bachelor’s/Studienkolleg programs open for Summer 2028 (starts April 2028) and check Anabin eligibility.',
+  },
+  {
+    id: 'ug-s2',
+    phase: 'Aug – Oct 2027',
+    title: 'Complete Language Test, TestAS & APS Certificate',
+    category: 'Tests & APS',
+    urgent: false,
+    details:
+      'Finish German B1/B2/C1 or IELTS, take TestAS, and get your APS certificate ready ahead of November–January deadlines.',
+  },
+  {
+    id: 'ug-s3',
+    phase: 'Nov 2027 – Jan 15, 2028',
+    title: 'Submit Summer 2028 Applications',
+    category: 'Applications',
+    urgent: false,
+    details:
+      'Apply through Uni-Assist or direct university portals before January 15, 2028 (earlier for Studienkolleg entrance exams / Aufnahmeprüfung).',
+  },
+  {
+    id: 'ug-s4',
+    phase: 'Feb – Apr 2028',
+    title: 'Visa, Blocked Account & Arrival (Apr 2028)',
+    category: 'Arrival',
+    urgent: false,
+    details:
+      'Fund your Blocked Account, complete VFS visa stamping, finalize Studierendenwerk housing, and arrive for Summer 2028.',
+  },
+];
