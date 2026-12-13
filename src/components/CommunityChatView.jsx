@@ -9,7 +9,7 @@ import {
   Hash,
   UserCircle2,
 } from 'lucide-react';
-import { API_BASE } from '../config';
+import { getApiBase } from '../config';
 
 export default function CommunityChatView({ user, token, onOpenAuth }) {
   const [mode, setMode] = useState('groups'); // 'groups' | 'peers'
@@ -40,7 +40,7 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
 
   // Load community groups
   useEffect(() => {
-    fetch(`${API_BASE}/api/community/groups`)
+    fetch(`${getApiBase()}/api/community/groups`)
       .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('application/json') ? r.json() : null))
       .then((data) => {
         if (data?.groups?.length) {
@@ -56,7 +56,7 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
   useEffect(() => {
     if (!token || !user || token.startsWith('local:')) return;
     const timer = setTimeout(() => {
-      fetch(`${API_BASE}/api/users/directory?q=${encodeURIComponent(peerQuery)}`, {
+      fetch(`${getApiBase()}/api/users/directory?q=${encodeURIComponent(peerQuery)}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
         .then((r) => (r.ok ? r.json() : { users: [] }))
@@ -82,7 +82,7 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
     }
     let cancelled = false;
     const loadMessages = () => {
-      fetch(`${API_BASE}/api/chat/messages?roomId=${encodeURIComponent(activeRoom.id)}`, {
+      fetch(`${getApiBase()}/api/chat/messages?roomId=${encodeURIComponent(activeRoom.id)}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
         .then((r) => (r.ok ? r.json() : { messages: [] }))
@@ -123,7 +123,7 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
     }
     setSending(true);
     try {
-      const res = await fetch(`${API_BASE}/api/chat/messages`, {
+      const res = await fetch(`${getApiBase()}/api/chat/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -144,7 +144,7 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
   const handleCreateGroup = async (e) => {
     e.preventDefault();
     if (!newGroupName.trim() || !token) return;
-    const res = await fetch(`${API_BASE}/api/community/groups`, {
+    const res = await fetch(`${getApiBase()}/api/community/groups`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

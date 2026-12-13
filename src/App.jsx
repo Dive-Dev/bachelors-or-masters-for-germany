@@ -20,7 +20,7 @@ import {
 import { INITIAL_CHECKLIST } from './data/checklist';
 import AuthModal from './components/AuthModal';
 import CommunityChatView from './components/CommunityChatView';
-import { API_BASE } from './config';
+import { getApiBase } from './config';
 import {
   getLocalUserFromToken,
   getLocalWorkspace,
@@ -179,7 +179,7 @@ export default function App() {
     let cancelled = false;
     const hydrateUser = async () => {
       try {
-        const meRes = await fetch(`${API_BASE}/api/auth/me`, {
+        const meRes = await fetch(`${getApiBase()}/api/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!meRes.ok) {
@@ -193,7 +193,7 @@ export default function App() {
         const meData = await meRes.json();
         if (!cancelled) setUser(meData.user);
 
-        const wsRes = await fetch(`${API_BASE}/api/workspace`, {
+        const wsRes = await fetch(`${getApiBase()}/api/workspace`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (wsRes.ok && !cancelled) {
@@ -238,7 +238,7 @@ export default function App() {
     setSyncStatus('syncing');
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/workspace`, {
+        const res = await fetch(`${getApiBase()}/api/workspace`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

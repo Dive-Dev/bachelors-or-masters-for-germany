@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Lock, Mail, User, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
-import { API_BASE, safeJson } from '../config';
+import { X, Lock, Mail, User, KeyRound, CheckCircle2, AlertCircle, Server } from 'lucide-react';
+import { getApiBase, setApiBaseOverride, safeJson } from '../config';
 import {
   localLogin,
   localSignup,
@@ -19,6 +19,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [showServerCfg, setShowServerCfg] = useState(false);
+  const [serverUrl, setServerUrl] = useState(() => getApiBase());
 
   if (!isOpen) return null;
 
@@ -39,8 +41,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     setLoading(true);
     try {
       let data = null;
+      const base = getApiBase();
       try {
-        const res = await fetch(`${API_BASE}/api/auth/login`, {
+        const res = await fetch(`${base}/api/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password }),
@@ -68,8 +71,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     setLoading(true);
     try {
       let data = null;
+      const base = getApiBase();
       try {
-        const res = await fetch(`${API_BASE}/api/auth/signup`, {
+        const res = await fetch(`${base}/api/auth/signup`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email, password, initialWorkspace: currentWorkspace }),
@@ -97,8 +101,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     setLoading(true);
     try {
       let data = null;
+      const base = getApiBase();
       try {
-        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+        const res = await fetch(`${base}/api/auth/forgot-password`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email }),
@@ -129,8 +134,9 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     setLoading(true);
     try {
       let data = null;
+      const base = getApiBase();
       try {
-        const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+        const res = await fetch(`${base}/api/auth/reset-password`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, code: resetCode, newPassword }),
@@ -469,6 +475,63 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
             </button>
           </form>
         )}
+
+        {/* Optional Local / Custom Backend Connection */}
+        <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
+          <button
+            type="button"
+            onClick={() => setShowServerCfg((v) => !v)}
+            style={{
+              background: 'none',
+              border: 'none',
+              color: '#64748b',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            <Server size={13} />
+            {getApiBase() ? `Connected Server: ${getApiBase()}` : 'Connect Local / Custom Backend Server (Optional)'}
+          </button>
+
+          {showServerCfg && (
+            <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <input
+                className="input"
+                style={{ fontSize: '0.8rem', padding: '7px 10px' }}
+                placeholder="http://localhost:4000"
+                value={serverUrl}
+                onChange={(e) => setServerUrl(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setServerUrl('http://localhost:4000');
+                    setApiBaseOverride('http://localhost:4000');
+                    setSuccessMsg('Backend URL set to http://localhost:4000');
+                  }}
+                >
+                  Use Local (localhost:4000)
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setApiBaseOverride(serverUrl);
+                    setSuccessMsg(serverUrl ? `Backend URL saved: ${serverUrl}` : 'Switched to local browser mode');
+                  }}
+                >
+                  Save URL
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
