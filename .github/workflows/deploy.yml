@@ -33,6 +33,7 @@ jobs:
       - name: Build for GitHub Pages
         env:
           GITHUB_ACTIONS: "true"
+          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
         run: npm run build
 
       - name: Upload artifact
