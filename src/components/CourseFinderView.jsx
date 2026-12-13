@@ -1,37 +1,98 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Plus, Check, ExternalLink, Filter } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, Plus, Check, ExternalLink, Filter, Database, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GERMAN_COURSES } from '../data/courses';
 
+const PAGE_SIZE = 24;
+
 export default function CourseFinderView({ applications, onAddCourse }) {
+  const [sourceMode, setSourceMode] = useState('daad'); // 'daad' | 'curated'
+  const [daadCourses, setDaadCourses] = useState([]);
+  const [syncedAt, setSyncedAt] = useState('');
+  const [loadingDaad, setLoadingDaad] = useState(true);
+
   const [query, setQuery] = useState('');
   const [fieldFilter, setFieldFilter] = useState('All');
-  const [channelFilter, setChannelFilter] = useState('All');
+  const [languageFilter, setLanguageFilter] = useState('All');
+  const [intakeFilter, setIntakeFilter] = useState('All');
   const [tuitionFilter, setTuitionFilter] = useState('All');
   const [targetIntake, setTargetIntake] = useState('Winter 2027/28');
+  const [page, setPage] = useState(1);
 
-  const fields = ['All', ...new Set(GERMAN_COURSES.map((c) => c.field))];
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}data/daad_masters.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.courses?.length) {
+          setDaadCourses(data.courses);
+          setSyncedAt(data.syncedAt || '');
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingDaad(false));
+  }, []);
+
+  const activeList = useMemo(() => {
+    if (sourceMode === 'curated' || daadCourses.length === 0) {
+      return GERMAN_COURSES.map((c) => ({
+        ...c,
+        isFree: c.tuition.startsWith('€0'),
+        beginning: 'Winter semester',
+        duration: '4 semesters',
+        deadlineText: c.deadline,
+      }));
+    }
+    return daadCourses;
+  }, [sourceMode, daadCourses]);
+
+  const fields = useMemo(() => {
+    const counts = new Map();
+    for (const c of activeList) {
+      if (c.field) counts.set(c.field, (counts.get(c.field) || 0) + 1);
+    }
+    return [
+      'All',
+      ...Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([f]) => f),
+    ];
+  }, [activeList]);
 
   const filtered = useMemo(() => {
-    return GERMAN_COURSES.filter((c) => {
-      const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
+    return activeList.filter((c) => {
       const matchesQuery =
         !q ||
         c.university.toLowerCase().includes(q) ||
         c.program.toLowerCase().includes(q) ||
-        c.city.toLowerCase().includes(q);
+        c.city.toLowerCase().includes(q) ||
+        (c.field || '').toLowerCase().includes(q);
+
       const matchesField = fieldFilter === 'All' || c.field === fieldFilter;
-      const matchesChannel =
-        channelFilter === 'All' ||
-        (channelFilter === 'Uni-Assist' && c.channel.includes('Uni-Assist')) ||
-        (channelFilter === 'Direct' && !c.channel.includes('Uni-Assist'));
+
+      const matchesLanguage =
+        languageFilter === 'All' ||
+        (languageFilter === 'English' && c.language.toLowerCase().includes('english')) ||
+        (languageFilter === 'German' && c.language.toLowerCase().includes('german'));
+
+      const matchesIntake =
+        intakeFilter === 'All' ||
+        (c.beginning || '').toLowerCase().includes(intakeFilter.toLowerCase());
+
       const matchesTuition =
         tuitionFilter === 'All' ||
-        (tuitionFilter === 'Free' && c.tuition.startsWith('€0')) ||
-        (tuitionFilter === 'Paid' && !c.tuition.startsWith('€0'));
+        (tuitionFilter === 'Free' && c.isFree) ||
+        (tuitionFilter === 'Paid' && !c.isFree);
 
-      return matchesQuery && matchesField && matchesChannel && matchesTuition;
+      return matchesQuery && matchesField && matchesLanguage && matchesIntake && matchesTuition;
     });
-  }, [query, fieldFilter, channelFilter, tuitionFilter]);
+  }, [activeList, query, fieldFilter, languageFilter, intakeFilter, tuitionFilter]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [query, fieldFilter, languageFilter, intakeFilter, tuitionFilter, sourceMode]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pagedCourses = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const isTracked = (courseId) =>
     applications.some(
@@ -40,7 +101,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      {/* External Official Portals Banner */}
+      {/* DAAD Dataset Banner */}
       <div
         className="card"
         style={{
@@ -54,32 +115,49 @@ export default function CourseFinderView({ applications, onAddCourse }) {
         }}
       >
         <div>
-          <h3 style={{ fontSize: '0.96rem', color: '#1e3a8a' }}>
-            Explore Official German Course Databases
+          <h3 style={{ fontSize: '0.98rem', color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <Database size={17} />
+            {daadCourses.length > 0
+              ? `Full DAAD Master’s Database Loaded (${daadCourses.length.toLocaleString()} Programs)`
+              : 'German Master’s Course Finder'}
           </h3>
-          <p style={{ fontSize: '0.82rem', color: '#1e40af' }}>
-            Browse our curated 2027 Winter Intake list below, or search all 2,000+ programs on
-            DAAD & Hochschulkompass.
+          <p style={{ fontSize: '0.82rem', color: '#1e40af', marginTop: '2px' }}>
+            {syncedAt
+              ? `Synced from DAAD International Programmes (${new Date(syncedAt).toLocaleDateString()}). `
+              : ''}
+            Search all German Master’s degrees or switch to Curated Top Picks with IELTS/GRE notes.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            className={`tab-btn ${sourceMode === 'daad' ? 'active' : ''}`}
+            style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+            onClick={() => {
+              setFieldFilter('All');
+              setSourceMode('daad');
+            }}
+          >
+            All DAAD ({daadCourses.length || '...'})
+          </button>
+          <button
+            className={`tab-btn ${sourceMode === 'curated' ? 'active' : ''}`}
+            style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+            onClick={() => {
+              setFieldFilter('All');
+              setSourceMode('curated');
+            }}
+          >
+            Curated Top Picks ({GERMAN_COURSES.length})
+          </button>
           <a
             href="https://www2.daad.de/deutschland/studienangebote/international-programmes/en/"
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-primary btn-sm"
-            style={{ textDecoration: 'none' }}
-          >
-            DAAD Database <ExternalLink size={14} />
-          </a>
-          <a
-            href="https://www.hochschulkompass.de/en/degree-programmes.html"
             target="_blank"
             rel="noreferrer"
             className="btn btn-secondary btn-sm"
             style={{ textDecoration: 'none' }}
           >
-            Hochschulkompass <ExternalLink size={14} />
+            DAAD.de <ExternalLink size={13} />
           </a>
         </div>
       </div>
@@ -96,7 +174,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             <input
               className="input"
               style={{ paddingLeft: '36px' }}
-              placeholder="Search university, program, or city (e.g. Munich, AI, Aachen)..."
+              placeholder="Search university, program, city, or subject..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -109,19 +187,19 @@ export default function CourseFinderView({ applications, onAddCourse }) {
           >
             {fields.map((f) => (
               <option key={f} value={f}>
-                {f === 'All' ? 'All Fields' : f}
+                {f === 'All' ? 'All Subjects / Fields' : f}
               </option>
             ))}
           </select>
 
           <select
             className="select"
-            value={channelFilter}
-            onChange={(e) => setChannelFilter(e.target.value)}
+            value={languageFilter}
+            onChange={(e) => setLanguageFilter(e.target.value)}
           >
-            <option value="All">All Channels</option>
-            <option value="Direct">Direct Portal Only</option>
-            <option value="Uni-Assist">Uni-Assist / VPD</option>
+            <option value="All">All Languages</option>
+            <option value="English">English</option>
+            <option value="German">German</option>
           </select>
 
           <select
@@ -130,8 +208,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             onChange={(e) => setTuitionFilter(e.target.value)}
           >
             <option value="All">All Tuition</option>
-            <option value="Free">€0 Public Tuition</option>
-            <option value="Paid">Non-EU Tuition</option>
+            <option value="Free">No Tuition Fees</option>
+            <option value="Paid">Tuition Applies</option>
           </select>
         </div>
 
@@ -147,10 +225,23 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             gap: '10px',
           }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Filter size={14} /> Showing <strong>{filtered.length}</strong> curated Master’s
-            programs
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Filter size={14} /> Showing <strong>{filtered.length.toLocaleString()}</strong>{' '}
+              programs {loadingDaad ? '(loading DAAD...)' : ''}
+            </span>
+            <select
+              className="select"
+              style={{ width: 'auto', padding: '4px 10px', fontSize: '0.78rem' }}
+              value={intakeFilter}
+              onChange={(e) => setIntakeFilter(e.target.value)}
+            >
+              <option value="All">Any Intake Beginning</option>
+              <option value="Winter">Offers Winter Semester</option>
+              <option value="Summer">Offers Summer Semester</option>
+            </select>
+          </div>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontWeight: 600, color: '#334155' }}>Track for Intake:</span>
             {['Winter 2027/28', 'Summer 2028'].map((ink) => (
@@ -170,7 +261,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
       {/* Course Cards */}
       <div className="grid-2">
-        {filtered.map((course) => {
+        {pagedCourses.map((course) => {
           const tracked = isTracked(course.id);
           return (
             <div
@@ -191,14 +282,10 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                     <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
                       {course.university} • {course.city}
                     </div>
-                    <h3 style={{ fontSize: '1.02rem', marginTop: '3px' }}>{course.program}</h3>
+                    <h3 style={{ fontSize: '1.01rem', marginTop: '3px' }}>{course.program}</h3>
                   </div>
-                  <span
-                    className={`badge ${
-                      course.tuition.startsWith('€0') ? 'badge-green' : 'badge-amber'
-                    }`}
-                  >
-                    {course.tuition.startsWith('€0') ? '€0 Tuition' : 'Tuition Applies'}
+                  <span className={`badge ${course.isFree ? 'badge-green' : 'badge-amber'}`}>
+                    {course.isFree ? 'No Tuition' : 'Tuition'}
                   </span>
                 </div>
 
@@ -211,37 +298,39 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                   }}
                 >
                   <span className="badge badge-slate">{course.language}</span>
-                  <span className="badge badge-blue">{course.channel}</span>
-                  <span className="badge badge-red">Deadline: {course.deadline}</span>
+                  {course.field && <span className="badge badge-blue">{course.field}</span>}
+                  {course.duration && <span className="badge badge-slate">{course.duration}</span>}
                 </div>
 
                 <div
                   style={{
                     marginTop: '12px',
-                    fontSize: '0.82rem',
+                    fontSize: '0.81rem',
                     color: '#334155',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: '6px 12px',
                     background: '#f8fafc',
                     padding: '10px 12px',
                     borderRadius: '8px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
                   }}
                 >
                   <div>
-                    <strong>IELTS/TOEFL:</strong> {course.ielts}
+                    <strong>Beginning:</strong> {course.beginning || 'Check university'}
                   </div>
                   <div>
-                    <strong>Sem Fee:</strong> {course.semesterFee}
+                    <strong>Tuition:</strong> {course.tuition}
                   </div>
-                  <div style={{ gridColumn: '1 / -1' }}>
-                    <strong>Selection:</strong> {course.admissionType}
+                  <div>
+                    <strong>Deadline Info:</strong> {course.deadlineText || course.deadline || 'See DAAD'}
                   </div>
                 </div>
 
-                <p style={{ fontSize: '0.81rem', color: '#475569', marginTop: '10px' }}>
-                  {course.notes}
-                </p>
+                {course.notes && (
+                  <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '8px' }}>
+                    {course.notes}
+                  </p>
+                )}
               </div>
 
               <div
@@ -260,13 +349,23 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                   className="btn btn-secondary btn-sm"
                   style={{ textDecoration: 'none' }}
                 >
-                  University Portal <ExternalLink size={13} />
+                  View Details <ExternalLink size={13} />
                 </a>
 
                 <button
                   className={`btn btn-sm ${tracked ? 'btn-success' : 'btn-primary'}`}
                   disabled={tracked}
-                  onClick={() => onAddCourse(course, targetIntake)}
+                  onClick={() =>
+                    onAddCourse(
+                      {
+                        ...course,
+                        channel: course.channel || 'Check DAAD / Uni Portal',
+                        deadline: course.deadline || (targetIntake === 'Summer 2028' ? '2028-01-15' : '2027-05-31'),
+                        notes: course.notes || course.deadlineText || '',
+                      },
+                      targetIntake
+                    )
+                  }
                 >
                   {tracked ? (
                     <>
@@ -283,6 +382,43 @@ export default function CourseFinderView({ applications, onAddCourse }) {
           );
         })}
       </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <button
+            className="btn btn-secondary btn-sm"
+            disabled={page <= 1}
+            onClick={() => {
+              setPage((p) => Math.max(1, p - 1));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <ChevronLeft size={15} /> Previous
+          </button>
+          <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#475569' }}>
+            Page {page} of {totalPages}
+          </span>
+          <button
+            className="btn btn-secondary btn-sm"
+            disabled={page >= totalPages}
+            onClick={() => {
+              setPage((p) => Math.min(totalPages, p + 1));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            Next <ChevronRight size={15} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

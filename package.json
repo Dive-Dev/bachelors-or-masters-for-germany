@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "server": "node server/index.js",
     "start": "node server/index.js",
-    "start:cluster": "node server/cluster.js"
+    "start:cluster": "node server/cluster.js",
+    "sync:daad": "node scripts/sync-daad.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
