@@ -30,6 +30,14 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
   const [sending, setSending] = useState(false);
   const bottomRef = useRef(null);
 
+  const DEFAULT_GROUPS = [
+    { id: 'grp-general', name: 'General — WiSe 2027 & SoSe 2028', description: 'Introduce yourself, share your target universities, and ask general admission questions.' },
+    { id: 'grp-aps-ua', name: 'APS & Uni-Assist Helpdesk', description: 'Discuss APS verification timelines, VPD uploads, and Uni-Assist document rules.' },
+    { id: 'grp-sop-cv', name: 'SOP, CV & ECTS Reviews', description: 'Get peer feedback on your German SOP structure, Europass CV, and Bavarian grade.' },
+    { id: 'grp-cs-ai', name: 'CS, AI & Data Science Applicants', description: 'TUM, RWTH Aachen, TU Berlin, Saarland, KIT, and FAU program discussions.' },
+    { id: 'grp-visa-housing', name: 'Blocked Account, Visa & Housing', description: 'Compare Expatrio/Coracle, VFS visa slots, and WG/Studierendenwerk tips.' },
+  ];
+
   // Load community groups
   useEffect(() => {
     fetch(`${API_BASE}/api/community/groups`)
@@ -37,14 +45,16 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
       .then((data) => {
         if (data?.groups?.length) {
           setGroups(data.groups);
+        } else {
+          setGroups(DEFAULT_GROUPS);
         }
       })
-      .catch(() => {});
+      .catch(() => setGroups(DEFAULT_GROUPS));
   }, []);
 
   // Load peer directory when authenticated
   useEffect(() => {
-    if (!token || !user) return;
+    if (!token || !user || token.startsWith('local:')) return;
     const timer = setTimeout(() => {
       fetch(`${API_BASE}/api/users/directory?q=${encodeURIComponent(peerQuery)}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -60,6 +70,14 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
   useEffect(() => {
     if (!token || !user || !activeRoom?.id) {
       setMessages([]);
+      return;
+    }
+    if (token.startsWith('local:')) {
+      try {
+        setMessages(JSON.parse(localStorage.getItem(`gm_chat_${activeRoom.id}`) || '[]'));
+      } catch {
+        setMessages([]);
+      }
       return;
     }
     let cancelled = false;
@@ -88,6 +106,21 @@ export default function CommunityChatView({ user, token, onOpenAuth }) {
   const handleSend = async (e) => {
     e.preventDefault();
     if (!draft.trim() || !token || sending) return;
+    if (token.startsWith('local:')) {
+      const msg = {
+        id: `local-${Date.now()}`,
+        room_id: activeRoom.id,
+        sender_id: user.id,
+        sender_name: user.name,
+        content: draft.trim(),
+        created_at: Date.now(),
+      };
+      const next = [...messages, msg];
+      setMessages(next);
+      localStorage.setItem(`gm_chat_${activeRoom.id}`, JSON.stringify(next));
+      setDraft('');
+      return;
+    }
     setSending(true);
     try {
       const res = await fetch(`${API_BASE}/api/chat/messages`, {

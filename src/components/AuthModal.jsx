@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { X, Lock, Mail, User, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
 import { API_BASE, safeJson } from '../config';
+import {
+  localLogin,
+  localSignup,
+  localForgotPassword,
+  localResetPassword,
+} from '../localAuth';
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorkspace }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup' | 'forgot' | 'reset'
@@ -32,14 +38,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     clearFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await safeJson(res);
-      if (!data) throw new Error('Backend server is not connected on this static host. Use local mode or configure VITE_API_BASE.');
-      if (!res.ok) throw new Error(data.error || 'Login failed');
+      let data = null;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password }),
+        });
+        data = await safeJson(res);
+        if (data && !res.ok) throw new Error(data.error || 'Login failed');
+      } catch (err) {
+        if (err.message && err.message !== 'Failed to fetch') throw err;
+      }
+      if (!data) {
+        data = await localLogin({ email, password });
+      }
       onAuthSuccess(data.token, data.user);
       onClose();
     } catch (err) {
@@ -54,14 +67,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     clearFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/signup`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, initialWorkspace: currentWorkspace }),
-      });
-      const data = await safeJson(res);
-      if (!data) throw new Error('Backend server is not connected on this static host. Use local mode or configure VITE_API_BASE.');
-      if (!res.ok) throw new Error(data.error || 'Signup failed');
+      let data = null;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, initialWorkspace: currentWorkspace }),
+        });
+        data = await safeJson(res);
+        if (data && !res.ok) throw new Error(data.error || 'Signup failed');
+      } catch (err) {
+        if (err.message && err.message !== 'Failed to fetch') throw err;
+      }
+      if (!data) {
+        data = await localSignup({ name, email, password, initialWorkspace: currentWorkspace });
+      }
       onAuthSuccess(data.token, data.user);
       onClose();
     } catch (err) {
@@ -76,14 +96,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     clearFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await safeJson(res);
-      if (!data) throw new Error('Backend server is not connected on this static host.');
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+      let data = null;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email }),
+        });
+        data = await safeJson(res);
+        if (data && !res.ok) throw new Error(data.error || 'Request failed');
+      } catch (err) {
+        if (err.message && err.message !== 'Failed to fetch') throw err;
+      }
+      if (!data) {
+        data = localForgotPassword({ email });
+      }
       setSuccessMsg(data.message);
       if (data.devResetCode) {
         setDevCodeHint(data.devResetCode);
@@ -101,14 +128,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, currentWorks
     clearFeedback();
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code: resetCode, newPassword }),
-      });
-      const data = await safeJson(res);
-      if (!data) throw new Error('Backend server is not connected on this static host.');
-      if (!res.ok) throw new Error(data.error || 'Reset failed');
+      let data = null;
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code: resetCode, newPassword }),
+        });
+        data = await safeJson(res);
+        if (data && !res.ok) throw new Error(data.error || 'Reset failed');
+      } catch (err) {
+        if (err.message && err.message !== 'Failed to fetch') throw err;
+      }
+      if (!data) {
+        data = await localResetPassword({ email, code: resetCode, newPassword });
+      }
       setSuccessMsg(data.message);
       setDevCodeHint('');
       setPassword('');

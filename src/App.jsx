@@ -21,6 +21,11 @@ import { INITIAL_CHECKLIST } from './data/checklist';
 import AuthModal from './components/AuthModal';
 import CommunityChatView from './components/CommunityChatView';
 import { API_BASE } from './config';
+import {
+  getLocalUserFromToken,
+  getLocalWorkspace,
+  saveLocalWorkspace,
+} from './localAuth';
 import DashboardView from './components/DashboardView';
 import CourseFinderView from './components/CourseFinderView';
 import ApplicationTrackerView from './components/ApplicationTrackerView';
@@ -138,13 +143,39 @@ export default function App() {
     }
   }, [applications, checklist, completedMilestones, sops, cv]);
 
-  // Verify saved JWT and load user's cloud workspace
+  // Verify saved JWT (or local: token) and load user's workspace
   useEffect(() => {
     if (!token) {
       setUser(null);
       setSyncStatus('local');
       return;
     }
+
+    if (token.startsWith('local:')) {
+      const localUser = getLocalUserFromToken(token);
+      if (!localUser) {
+        localStorage.removeItem(TOKEN_KEY);
+        setToken('');
+        setUser(null);
+        return;
+      }
+      setUser(localUser);
+      const localWs = getLocalWorkspace(localUser.id);
+      if (localWs) {
+        skipNextSyncRef.current = true;
+        if (localWs.applications) setApplications(localWs.applications);
+        if (localWs.checklist) setChecklist(localWs.checklist);
+        if (localWs.completedMilestones) setCompletedMilestones(localWs.completedMilestones);
+        if (localWs.sops?.length) {
+          setSops(localWs.sops);
+          setActiveSopId(localWs.sops[0].id);
+        }
+        if (localWs.cv) setCv(localWs.cv);
+      }
+      setSyncStatus('local');
+      return;
+    }
+
     let cancelled = false;
     const hydrateUser = async () => {
       try {
@@ -192,11 +223,16 @@ export default function App() {
     };
   }, [token]);
 
-  // Debounced sync to backend for authenticated users
+  // Debounced sync to backend (or local account storage) for authenticated users
   useEffect(() => {
     if (!token || !user) return;
     if (skipNextSyncRef.current) {
       skipNextSyncRef.current = false;
+      return;
+    }
+    if (token.startsWith('local:')) {
+      saveLocalWorkspace(user.id, { applications, checklist, completedMilestones, sops, cv });
+      setSyncStatus('local');
       return;
     }
     setSyncStatus('syncing');
