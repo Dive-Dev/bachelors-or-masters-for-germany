@@ -4,6 +4,23 @@ import { GERMAN_COURSES } from '../data/courses';
 
 const PAGE_SIZE = 24;
 
+function cleanDisplayText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|li|div|h\d)>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&ldquo;|&rdquo;/gi, '"')
+    .replace(/&lsquo;|&rsquo;/gi, "'")
+    .replace(/&ndash;/gi, '–')
+    .replace(/&mdash;/gi, '—')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export default function CourseFinderView({ applications, onAddCourse }) {
   const [sourceMode, setSourceMode] = useState('daad'); // 'daad' | 'curated'
   const [daadCourses, setDaadCourses] = useState([]);
@@ -21,7 +38,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [selectedIndex, setSelectedIndex] = useState(null);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/daad_all.json`)
+    fetch(`${import.meta.env.BASE_URL}data/daad_all.json?v=2`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.courses?.length) {
@@ -355,7 +372,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                     <strong>Tuition:</strong> {course.tuition}
                   </div>
                   <div>
-                    <strong>Deadline Info:</strong> {course.deadlineText || course.deadline || 'See DAAD'}
+                    <strong>Deadline Info:</strong>{' '}
+                    {cleanDisplayText(course.deadlineText || course.deadline || 'See DAAD')}
                   </div>
                 </div>
 
@@ -517,7 +535,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                 <strong>Tuition Details:</strong> {selectedCourse.tuition}
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <strong>Application Deadlines:</strong> {selectedCourse.deadlineText || selectedCourse.deadline}
+                <strong>Application Deadlines:</strong>{' '}
+                {cleanDisplayText(selectedCourse.deadlineText || selectedCourse.deadline)}
               </div>
             </div>
 
