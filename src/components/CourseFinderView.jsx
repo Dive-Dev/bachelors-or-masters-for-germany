@@ -11,6 +11,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [loadingDaad, setLoadingDaad] = useState(true);
 
   const [query, setQuery] = useState('');
+  const [degreeFilter, setDegreeFilter] = useState('All');
   const [fieldFilter, setFieldFilter] = useState('All');
   const [languageFilter, setLanguageFilter] = useState('All');
   const [intakeFilter, setIntakeFilter] = useState('All');
@@ -19,7 +20,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/daad_masters.json`)
+    fetch(`${import.meta.env.BASE_URL}data/daad_all.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.courses?.length) {
@@ -35,6 +36,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
     if (sourceMode === 'curated' || daadCourses.length === 0) {
       return GERMAN_COURSES.map((c) => ({
         ...c,
+        degreeType: "Master's",
         isFree: c.tuition.startsWith('€0'),
         beginning: 'Winter semester',
         duration: '4 semesters',
@@ -43,6 +45,19 @@ export default function CourseFinderView({ applications, onAddCourse }) {
     }
     return daadCourses;
   }, [sourceMode, daadCourses]);
+
+  const degreeTypes = useMemo(() => {
+    const counts = new Map();
+    for (const c of activeList) {
+      if (c.degreeType) counts.set(c.degreeType, (counts.get(c.degreeType) || 0) + 1);
+    }
+    return [
+      'All',
+      ...Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([d]) => d),
+    ];
+  }, [activeList]);
 
   const fields = useMemo(() => {
     const counts = new Map();
@@ -67,6 +82,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
         c.city.toLowerCase().includes(q) ||
         (c.field || '').toLowerCase().includes(q);
 
+      const matchesDegree = degreeFilter === 'All' || c.degreeType === degreeFilter;
+
       const matchesField = fieldFilter === 'All' || c.field === fieldFilter;
 
       const matchesLanguage =
@@ -83,13 +100,13 @@ export default function CourseFinderView({ applications, onAddCourse }) {
         (tuitionFilter === 'Free' && c.isFree) ||
         (tuitionFilter === 'Paid' && !c.isFree);
 
-      return matchesQuery && matchesField && matchesLanguage && matchesIntake && matchesTuition;
+      return matchesQuery && matchesDegree && matchesField && matchesLanguage && matchesIntake && matchesTuition;
     });
-  }, [activeList, query, fieldFilter, languageFilter, intakeFilter, tuitionFilter]);
+  }, [activeList, query, degreeFilter, fieldFilter, languageFilter, intakeFilter, tuitionFilter]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, fieldFilter, languageFilter, intakeFilter, tuitionFilter, sourceMode]);
+  }, [query, degreeFilter, fieldFilter, languageFilter, intakeFilter, tuitionFilter, sourceMode]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedCourses = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -118,8 +135,8 @@ export default function CourseFinderView({ applications, onAddCourse }) {
           <h3 style={{ fontSize: '0.98rem', color: '#1e3a8a', display: 'flex', alignItems: 'center', gap: '7px' }}>
             <Database size={17} />
             {daadCourses.length > 0
-              ? `Full DAAD Master’s Database Loaded (${daadCourses.length.toLocaleString()} Programs)`
-              : 'German Master’s Course Finder'}
+              ? `Full DAAD Database Loaded (${daadCourses.length.toLocaleString()} Programs)`
+              : 'German Course Finder'}
           </h3>
           <p style={{ fontSize: '0.82rem', color: '#1e40af', marginTop: '2px' }}>
             {syncedAt
@@ -233,6 +250,18 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             <select
               className="select"
               style={{ width: 'auto', padding: '4px 10px', fontSize: '0.78rem' }}
+              value={degreeFilter}
+              onChange={(e) => setDegreeFilter(e.target.value)}
+            >
+              {degreeTypes.map((d) => (
+                <option key={d} value={d}>
+                  {d === 'All' ? 'All Degree Types' : d}
+                </option>
+              ))}
+            </select>
+            <select
+              className="select"
+              style={{ width: 'auto', padding: '4px 10px', fontSize: '0.78rem' }}
               value={intakeFilter}
               onChange={(e) => setIntakeFilter(e.target.value)}
             >
@@ -297,6 +326,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
                     marginTop: '10px',
                   }}
                 >
+                  {course.degreeType && <span className="badge badge-amber">{course.degreeType}</span>}
                   <span className="badge badge-slate">{course.language}</span>
                   {course.field && <span className="badge badge-blue">{course.field}</span>}
                   {course.duration && <span className="badge badge-slate">{course.duration}</span>}
