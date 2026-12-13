@@ -1,6 +1,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Search, Plus, Check, ExternalLink, Filter, Database, ChevronLeft, ChevronRight, X, Eye } from 'lucide-react';
+import {
+  Search,
+  Plus,
+  Check,
+  ExternalLink,
+  Filter,
+  Database,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Eye,
+  RotateCcw,
+} from 'lucide-react';
 import { GERMAN_COURSES } from '../data/courses';
+import MultiCheckboxFilter from './MultiCheckboxFilter';
 
 const PAGE_SIZE = 24;
 
@@ -24,9 +37,22 @@ function cleanDisplayText(raw) {
     .replace(/&uuml;/g, 'ü')
     .replace(/&Uuml;/g, 'Ü')
     .replace(/&szlig;/g, 'ß')
-    .replace(/&euro;/gi, '€')
+    .replace(/&euro;/g, '€')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function countOptions(list, extractor) {
+  const map = new Map();
+  for (const item of list) {
+    const vals = extractor(item);
+    for (const v of vals) {
+      if (v) map.set(v, (map.get(v) || 0) + 1);
+    }
+  }
+  return Array.from(map.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([value, count]) => ({ value, count }));
 }
 
 export default function CourseFinderView({ applications, onAddCourse }) {
@@ -36,11 +62,14 @@ export default function CourseFinderView({ applications, onAddCourse }) {
   const [loadingDaad, setLoadingDaad] = useState(true);
 
   const [query, setQuery] = useState('');
-  const [degreeFilter, setDegreeFilter] = useState('All');
-  const [fieldFilter, setFieldFilter] = useState('All');
-  const [languageFilter, setLanguageFilter] = useState('All');
-  const [intakeFilter, setIntakeFilter] = useState('All');
-  const [tuitionFilter, setTuitionFilter] = useState('All');
+  const [selectedDegrees, setSelectedDegrees] = useState([]);
+  const [selectedFields, setSelectedFields] = useState([]);
+  const [selectedCities, setSelectedCities] = useState([]);
+  const [selectedLanguages, setSelectedLanguages] = useState([]);
+  const [selectedIntakes, setSelectedIntakes] = useState([]);
+  const [selectedTuitionMode, setSelectedTuitionMode] = useState([]);
+  const [sortBy, setSortBy] = useState('default');
+
   const [targetIntake, setTargetIntake] = useState('Winter 2027/28');
   const [page, setPage] = useState(1);
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -72,67 +101,149 @@ export default function CourseFinderView({ applications, onAddCourse }) {
     return daadCourses;
   }, [sourceMode, daadCourses]);
 
-  const degreeTypes = useMemo(() => {
-    const counts = new Map();
-    for (const c of activeList) {
-      if (c.degreeType) counts.set(c.degreeType, (counts.get(c.degreeType) || 0) + 1);
-    }
-    return [
-      'All',
-      ...Array.from(counts.entries())
-        .sort((a, b) => b[1] - a[1])
-        .map(([d]) => d),
-    ];
-  }, [activeList]);
-
-  const fields = useMemo(() => {
-    const counts = new Map();
-    for (const c of activeList) {
-      if (c.field) counts.set(c.field, (counts.get(c.field) || 0) + 1);
-    }
-    return [
-      'All',
-      ...Array.from(counts.entries())
-        .sort((a, b) => b[1] - a[1])
-        .map(([f]) => f),
-    ];
-  }, [activeList]);
+  const degreeOptions = useMemo(() => countOptions(activeList, (c) => [c.degreeType]), [activeList]);
+  const fieldOptions = useMemo(() => countOptions(activeList, (c) => [c.field]), [activeList]);
+  const cityOptions = useMemo(() => countOptions(activeList, (c) => [c.city]), [activeList]);
+  const languageOptions = useMemo(
+    () =>
+      countOptions(activeList, (c) =>
+        (c.language || '')
+          .split('/')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      ),
+    [activeList]
+  );
+  const intakeOptions = useMemo(
+    () =>
+      countOptions(activeList, (c) => {
+        const b = (c.beginning || '').toLowerCase();
+        const out = [];
+        if (b.includes('winter')) out.push('Winter semester');
+        if (b.includes('summer')) out.push('Summer semester');
+        if (!b.includes('winter') && !b.includes('summer')) out.push('Flexible / Other');
+        return out;
+      }),
+    [activeList]
+  );
+  const tuitionModeOptions = useMemo(
+    () => [
+      { value: 'No Tuition Fees', count: activeList.filter((c) => c.isFree).length },
+      { value: 'Tuition Applies', count: activeList.filter((c) => !c.isFree).length },
+      { value: 'Online Possible', count: activeList.filter((c) => c.isOnline).length },
+    ],
+    [activeList]
+  );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return activeList.filter((c) => {
-      const matchesQuery =
-        !q ||
-        c.university.toLowerCase().includes(q) ||
-        c.program.toLowerCase().includes(q) ||
-        c.city.toLowerCase().includes(q) ||
-        (c.field || '').toLowerCase().includes(q);
+    const tokens = query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
 
-      const matchesDegree = degreeFilter === 'All' || c.degreeType === degreeFilter;
+    const list = activeList.filter((c) => {
+      if (tokens.length > 0) {
+        const hay = `${c.university} ${c.program} ${c.city} ${c.field} ${c.degreeType}`.toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) return false;
+      }
 
-      const matchesField = fieldFilter === 'All' || c.field === fieldFilter;
+      if (selectedDegrees.length > 0 && !selectedDegrees.includes(c.degreeType)) {
+        return false;
+      }
 
-      const matchesLanguage =
-        languageFilter === 'All' ||
-        (languageFilter === 'English' && c.language.toLowerCase().includes('english')) ||
-        (languageFilter === 'German' && c.language.toLowerCase().includes('german'));
+      if (selectedFields.length > 0 && !selectedFields.includes(c.field)) {
+        return false;
+      }
 
-      const matchesIntake =
-        intakeFilter === 'All' ||
-        (c.beginning || '').toLowerCase().includes(intakeFilter.toLowerCase());
+      if (selectedCities.length > 0 && !selectedCities.includes(c.city)) {
+        return false;
+      }
 
-      const matchesTuition =
-        tuitionFilter === 'All' ||
-        (tuitionFilter === 'Free' && c.isFree) ||
-        (tuitionFilter === 'Paid' && !c.isFree);
+      if (selectedLanguages.length > 0) {
+        const courseLangs = (c.language || '').split('/').map((s) => s.trim());
+        if (!selectedLanguages.some((l) => courseLangs.includes(l))) return false;
+      }
 
-      return matchesQuery && matchesDegree && matchesField && matchesLanguage && matchesIntake && matchesTuition;
+      if (selectedIntakes.length > 0) {
+        const b = (c.beginning || '').toLowerCase();
+        const matchesWinter = selectedIntakes.includes('Winter semester') && b.includes('winter');
+        const matchesSummer = selectedIntakes.includes('Summer semester') && b.includes('summer');
+        const matchesFlex =
+          selectedIntakes.includes('Flexible / Other') && !b.includes('winter') && !b.includes('summer');
+        if (!matchesWinter && !matchesSummer && !matchesFlex) return false;
+      }
+
+      if (selectedTuitionMode.length > 0) {
+        const wantsFree = selectedTuitionMode.includes('No Tuition Fees');
+        const wantsPaid = selectedTuitionMode.includes('Tuition Applies');
+        const wantsOnline = selectedTuitionMode.includes('Online Possible');
+        if ((wantsFree || wantsPaid) && !(wantsFree && wantsPaid)) {
+          if (wantsFree && !c.isFree) return false;
+          if (wantsPaid && c.isFree) return false;
+        }
+        if (wantsOnline && !c.isOnline) return false;
+      }
+
+      return true;
     });
-  }, [activeList, query, degreeFilter, fieldFilter, languageFilter, intakeFilter, tuitionFilter]);
+
+    if (sortBy === 'program') {
+      return [...list].sort((a, b) => a.program.localeCompare(b.program));
+    }
+    if (sortBy === 'university') {
+      return [...list].sort((a, b) => a.university.localeCompare(b.university));
+    }
+    if (sortBy === 'freeFirst') {
+      return [...list].sort((a, b) => Number(b.isFree) - Number(a.isFree));
+    }
+    return list;
+  }, [
+    activeList,
+    query,
+    selectedDegrees,
+    selectedFields,
+    selectedCities,
+    selectedLanguages,
+    selectedIntakes,
+    selectedTuitionMode,
+    sortBy,
+  ]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, degreeFilter, fieldFilter, languageFilter, intakeFilter, tuitionFilter, sourceMode]);
+    setSelectedIndex(null);
+  }, [
+    query,
+    selectedDegrees,
+    selectedFields,
+    selectedCities,
+    selectedLanguages,
+    selectedIntakes,
+    selectedTuitionMode,
+    sortBy,
+    sourceMode,
+  ]);
+
+  const clearAllFilters = () => {
+    setQuery('');
+    setSelectedDegrees([]);
+    setSelectedFields([]);
+    setSelectedCities([]);
+    setSelectedLanguages([]);
+    setSelectedIntakes([]);
+    setSelectedTuitionMode([]);
+    setSortBy('default');
+  };
+
+  const activeChips = [
+    ...selectedDegrees.map((v) => ({ group: 'Degree', value: v, remove: () => setSelectedDegrees((p) => p.filter((x) => x !== v)) })),
+    ...selectedFields.map((v) => ({ group: 'Subject', value: v, remove: () => setSelectedFields((p) => p.filter((x) => x !== v)) })),
+    ...selectedCities.map((v) => ({ group: 'City', value: v, remove: () => setSelectedCities((p) => p.filter((x) => x !== v)) })),
+    ...selectedLanguages.map((v) => ({ group: 'Lang', value: v, remove: () => setSelectedLanguages((p) => p.filter((x) => x !== v)) })),
+    ...selectedIntakes.map((v) => ({ group: 'Intake', value: v, remove: () => setSelectedIntakes((p) => p.filter((x) => x !== v)) })),
+    ...selectedTuitionMode.map((v) => ({ group: 'Filter', value: v, remove: () => setSelectedTuitionMode((p) => p.filter((x) => x !== v)) })),
+  ];
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pagedCourses = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -169,7 +280,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             {syncedAt
               ? `Synced from DAAD International Programmes (${new Date(syncedAt).toLocaleDateString()}). `
               : ''}
-            Search all German Master’s degrees or switch to Curated Top Picks with IELTS/GRE notes.
+            Select multiple checkboxes across Degree, Subject, City, Language, Intake & Tuition.
           </p>
         </div>
 
@@ -178,7 +289,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             className={`tab-btn ${sourceMode === 'daad' ? 'active' : ''}`}
             style={{ padding: '6px 12px', fontSize: '0.78rem' }}
             onClick={() => {
-              setFieldFilter('All');
+              clearAllFilters();
               setSourceMode('daad');
             }}
           >
@@ -188,7 +299,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             className={`tab-btn ${sourceMode === 'curated' ? 'active' : ''}`}
             style={{ padding: '6px 12px', fontSize: '0.78rem' }}
             onClick={() => {
-              setFieldFilter('All');
+              clearAllFilters();
               setSourceMode('curated');
             }}
           >
@@ -206,10 +317,10 @@ export default function CourseFinderView({ applications, onAddCourse }) {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Robust Multi-Select Filter Panel */}
       <div className="card">
-        <div className="course-filter-grid">
-          <div style={{ position: 'relative' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+          <div style={{ position: 'relative', flex: '1 1 280px' }}>
             <Search
               size={16}
               color="#64748b"
@@ -218,7 +329,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             <input
               className="input"
               style={{ paddingLeft: '36px' }}
-              placeholder="Search university, program, city, or subject..."
+              placeholder="Multi-word search (e.g. munich computer, berlin data, aachen)..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -226,40 +337,105 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
           <select
             className="select"
-            value={fieldFilter}
-            onChange={(e) => setFieldFilter(e.target.value)}
+            style={{ width: 'auto', minWidth: '185px' }}
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
           >
-            {fields.map((f) => (
-              <option key={f} value={f}>
-                {f === 'All' ? 'All Subjects / Fields' : f}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="select"
-            value={languageFilter}
-            onChange={(e) => setLanguageFilter(e.target.value)}
-          >
-            <option value="All">All Languages</option>
-            <option value="English">English</option>
-            <option value="German">German</option>
-          </select>
-
-          <select
-            className="select"
-            value={tuitionFilter}
-            onChange={(e) => setTuitionFilter(e.target.value)}
-          >
-            <option value="All">All Tuition</option>
-            <option value="Free">No Tuition Fees</option>
-            <option value="Paid">Tuition Applies</option>
+            <option value="default">Sort: Default</option>
+            <option value="program">Sort: Program (A–Z)</option>
+            <option value="university">Sort: University (A–Z)</option>
+            <option value="freeFirst">Sort: No Tuition First</option>
           </select>
         </div>
+
+        {/* 6 Multi-Select Checkbox Dropdowns */}
+        <div className="grid-3" style={{ gap: '10px' }}>
+          <MultiCheckboxFilter
+            label="Degree Type"
+            options={degreeOptions}
+            selected={selectedDegrees}
+            onChange={setSelectedDegrees}
+          />
+          <MultiCheckboxFilter
+            label="Subject / Field"
+            options={fieldOptions}
+            selected={selectedFields}
+            onChange={setSelectedFields}
+            searchable
+          />
+          <MultiCheckboxFilter
+            label="City"
+            options={cityOptions}
+            selected={selectedCities}
+            onChange={setSelectedCities}
+            searchable
+          />
+          <MultiCheckboxFilter
+            label="Language"
+            options={languageOptions}
+            selected={selectedLanguages}
+            onChange={setSelectedLanguages}
+          />
+          <MultiCheckboxFilter
+            label="Intake Beginning"
+            options={intakeOptions}
+            selected={selectedIntakes}
+            onChange={setSelectedIntakes}
+          />
+          <MultiCheckboxFilter
+            label="Tuition & Mode"
+            options={tuitionModeOptions}
+            selected={selectedTuitionMode}
+            onChange={setSelectedTuitionMode}
+          />
+        </div>
+
+        {/* Active Filter Chips */}
+        {(activeChips.length > 0 || query.trim()) && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '7px',
+              marginTop: '12px',
+              alignItems: 'center',
+            }}
+          >
+            {activeChips.map((chip) => (
+              <button
+                key={`${chip.group}-${chip.value}`}
+                type="button"
+                onClick={chip.remove}
+                className="badge badge-blue"
+                style={{
+                  border: '1px solid #bfdbfe',
+                  cursor: 'pointer',
+                  padding: '4px 9px',
+                  fontSize: '0.76rem',
+                }}
+              >
+                <span>
+                  {chip.group}: {chip.value}
+                </span>
+                <X size={12} />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="btn btn-secondary btn-sm"
+              style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+            >
+              <RotateCcw size={12} /> Clear all
+            </button>
+          </div>
+        )}
 
         <div
           style={{
             marginTop: '12px',
+            paddingTop: '10px',
+            borderTop: '1px solid #e2e8f0',
             fontSize: '0.8rem',
             color: '#64748b',
             display: 'flex',
@@ -269,34 +445,10 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             gap: '10px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Filter size={14} /> Showing <strong>{filtered.length.toLocaleString()}</strong>{' '}
-              programs {loadingDaad ? '(loading DAAD...)' : ''}
-            </span>
-            <select
-              className="select"
-              style={{ width: 'auto', padding: '4px 10px', fontSize: '0.78rem' }}
-              value={degreeFilter}
-              onChange={(e) => setDegreeFilter(e.target.value)}
-            >
-              {degreeTypes.map((d) => (
-                <option key={d} value={d}>
-                  {d === 'All' ? 'All Degree Types' : d}
-                </option>
-              ))}
-            </select>
-            <select
-              className="select"
-              style={{ width: 'auto', padding: '4px 10px', fontSize: '0.78rem' }}
-              value={intakeFilter}
-              onChange={(e) => setIntakeFilter(e.target.value)}
-            >
-              <option value="All">Any Intake Beginning</option>
-              <option value="Winter">Offers Winter Semester</option>
-              <option value="Summer">Offers Summer Semester</option>
-            </select>
-          </div>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Filter size={14} /> Showing <strong>{filtered.length.toLocaleString()}</strong>{' '}
+            programs {loadingDaad ? '(loading DAAD...)' : ''}
+          </span>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontWeight: 600, color: '#334155' }}>Track for Intake:</span>
@@ -316,141 +468,155 @@ export default function CourseFinderView({ applications, onAddCourse }) {
       </div>
 
       {/* Course Cards */}
-      <div className="grid-2">
-        {pagedCourses.map((course, idxInPage) => {
-          const globalIndex = (page - 1) * PAGE_SIZE + idxInPage;
-          const tracked = isTracked(course.id);
-          return (
-            <div
-              key={course.id}
-              className="card card-interactive"
-              style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}
-            >
-              <div>
+      {pagedCourses.length === 0 ? (
+        <div className="card" style={{ textAlign: 'center', padding: '40px 20px', color: '#64748b' }}>
+          <div style={{ fontWeight: 700, fontSize: '1rem', color: '#0f172a', marginBottom: '6px' }}>
+            No courses match your selected filters
+          </div>
+          <p style={{ fontSize: '0.85rem', marginBottom: '14px' }}>
+            Try unchecking one or more filters or clearing your search query.
+          </p>
+          <button className="btn btn-primary btn-sm" onClick={clearAllFilters}>
+            <RotateCcw size={14} /> Reset All Filters
+          </button>
+        </div>
+      ) : (
+        <div className="grid-2">
+          {pagedCourses.map((course, idxInPage) => {
+            const globalIndex = (page - 1) * PAGE_SIZE + idxInPage;
+            const tracked = isTracked(course.id);
+            return (
+              <div
+                key={course.id}
+                className="card card-interactive"
+                style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}
+              >
+                <div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'flex-start',
+                      gap: '10px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
+                        {cleanDisplayText(course.university)} • {cleanDisplayText(course.city)}
+                      </div>
+                      <h3 style={{ fontSize: '1.01rem', marginTop: '3px' }}>
+                        {cleanDisplayText(course.program)}
+                      </h3>
+                    </div>
+                    <span className={`badge ${course.isFree ? 'badge-green' : 'badge-amber'}`}>
+                      {course.isFree ? 'No Tuition' : 'Tuition'}
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '6px',
+                      marginTop: '10px',
+                    }}
+                  >
+                    {course.degreeType && <span className="badge badge-amber">{course.degreeType}</span>}
+                    <span className="badge badge-slate">{course.language}</span>
+                    {course.field && <span className="badge badge-blue">{course.field}</span>}
+                    {course.duration && <span className="badge badge-slate">{course.duration}</span>}
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      fontSize: '0.81rem',
+                      color: '#334155',
+                      background: '#f8fafc',
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px',
+                    }}
+                  >
+                    <div>
+                      <strong>Beginning:</strong> {cleanDisplayText(course.beginning || 'Check university')}
+                    </div>
+                    <div>
+                      <strong>Tuition:</strong> {cleanDisplayText(course.tuition)}
+                    </div>
+                    <div>
+                      <strong>Deadline Info:</strong>{' '}
+                      {cleanDisplayText(course.deadlineText || course.deadline || 'See DAAD')}
+                    </div>
+                  </div>
+
+                  {course.notes && (
+                    <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '8px' }}>
+                      {cleanDisplayText(course.notes)}
+                    </p>
+                  )}
+                </div>
+
                 <div
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: '10px',
+                    alignItems: 'center',
+                    paddingTop: '10px',
+                    borderTop: '1px solid #e2e8f0',
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
-                      {cleanDisplayText(course.university)} • {cleanDisplayText(course.city)}
-                    </div>
-                    <h3 style={{ fontSize: '1.01rem', marginTop: '3px' }}>
-                      {cleanDisplayText(course.program)}
-                    </h3>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setSelectedIndex(globalIndex)}
+                    >
+                      <Eye size={13} /> Details
+                    </button>
+                    <a
+                      href={course.portalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-secondary btn-sm"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      DAAD <ExternalLink size={13} />
+                    </a>
                   </div>
-                  <span className={`badge ${course.isFree ? 'badge-green' : 'badge-amber'}`}>
-                    {course.isFree ? 'No Tuition' : 'Tuition'}
-                  </span>
-                </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '6px',
-                    marginTop: '10px',
-                  }}
-                >
-                  {course.degreeType && <span className="badge badge-amber">{course.degreeType}</span>}
-                  <span className="badge badge-slate">{course.language}</span>
-                  {course.field && <span className="badge badge-blue">{course.field}</span>}
-                  {course.duration && <span className="badge badge-slate">{course.duration}</span>}
-                </div>
-
-                <div
-                  style={{
-                    marginTop: '12px',
-                    fontSize: '0.81rem',
-                    color: '#334155',
-                    background: '#f8fafc',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                  }}
-                >
-                  <div>
-                    <strong>Beginning:</strong> {cleanDisplayText(course.beginning || 'Check university')}
-                  </div>
-                  <div>
-                    <strong>Tuition:</strong> {cleanDisplayText(course.tuition)}
-                  </div>
-                  <div>
-                    <strong>Deadline Info:</strong>{' '}
-                    {cleanDisplayText(course.deadlineText || course.deadline || 'See DAAD')}
-                  </div>
-                </div>
-
-                {course.notes && (
-                  <p style={{ fontSize: '0.8rem', color: '#475569', marginTop: '8px' }}>
-                    {course.notes}
-                  </p>
-                )}
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingTop: '10px',
-                  borderTop: '1px solid #e2e8f0',
-                }}
-              >
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setSelectedIndex(globalIndex)}
+                    className={`btn btn-sm ${tracked ? 'btn-success' : 'btn-primary'}`}
+                    disabled={tracked}
+                    onClick={() =>
+                      onAddCourse(
+                        {
+                          ...course,
+                          channel: course.channel || 'Check DAAD / Uni Portal',
+                          deadline: course.deadline || (targetIntake === 'Summer 2028' ? '2028-01-15' : '2027-05-31'),
+                          notes: course.notes || course.deadlineText || '',
+                        },
+                        targetIntake
+                      )
+                    }
                   >
-                    <Eye size={13} /> Details
+                    {tracked ? (
+                      <>
+                        <Check size={14} /> Tracked ({targetIntake === 'Summer 2028' ? 'SoSe 28' : 'WiSe 27'})
+                      </>
+                    ) : (
+                      <>
+                        <Plus size={14} /> Add ({targetIntake === 'Summer 2028' ? 'SoSe 28' : 'WiSe 27'})
+                      </>
+                    )}
                   </button>
-                  <a
-                    href={course.portalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-secondary btn-sm"
-                    style={{ textDecoration: 'none' }}
-                  >
-                    DAAD <ExternalLink size={13} />
-                  </a>
                 </div>
-
-                <button
-                  className={`btn btn-sm ${tracked ? 'btn-success' : 'btn-primary'}`}
-                  disabled={tracked}
-                  onClick={() =>
-                    onAddCourse(
-                      {
-                        ...course,
-                        channel: course.channel || 'Check DAAD / Uni Portal',
-                        deadline: course.deadline || (targetIntake === 'Summer 2028' ? '2028-01-15' : '2027-05-31'),
-                        notes: course.notes || course.deadlineText || '',
-                      },
-                      targetIntake
-                    )
-                  }
-                >
-                  {tracked ? (
-                    <>
-                      <Check size={14} /> Tracked ({targetIntake === 'Summer 2028' ? 'SoSe 28' : 'WiSe 27'})
-                    </>
-                  ) : (
-                    <>
-                      <Plus size={14} /> Add ({targetIntake === 'Summer 2028' ? 'SoSe 28' : 'WiSe 27'})
-                    </>
-                  )}
-                </button>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Pagination */}
       {totalPages > 1 && (
@@ -496,9 +662,12 @@ export default function CourseFinderView({ applications, onAddCourse }) {
             <div className="card-header" style={{ marginBottom: '12px' }}>
               <div>
                 <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#2563eb' }}>
-                  Course {selectedIndex + 1} of {filtered.length.toLocaleString()} • {selectedCourse.university}
+                  Course {selectedIndex + 1} of {filtered.length.toLocaleString()} •{' '}
+                  {cleanDisplayText(selectedCourse.university)}
                 </div>
-                <h2 style={{ fontSize: '1.18rem', marginTop: '3px' }}>{selectedCourse.program}</h2>
+                <h2 style={{ fontSize: '1.18rem', marginTop: '3px' }}>
+                  {cleanDisplayText(selectedCourse.program)}
+                </h2>
               </div>
               <button className="btn btn-secondary btn-sm" onClick={() => setSelectedIndex(null)}>
                 <X size={16} />
@@ -530,19 +699,19 @@ export default function CourseFinderView({ applications, onAddCourse }) {
               }}
             >
               <div>
-                <strong>City:</strong> {selectedCourse.city}
+                <strong>City:</strong> {cleanDisplayText(selectedCourse.city)}
               </div>
               <div>
-                <strong>Duration:</strong> {selectedCourse.duration || 'See DAAD'}
+                <strong>Duration:</strong> {cleanDisplayText(selectedCourse.duration || 'See DAAD')}
               </div>
               <div>
-                <strong>Beginning:</strong> {selectedCourse.beginning || 'See DAAD'}
+                <strong>Beginning:</strong> {cleanDisplayText(selectedCourse.beginning || 'See DAAD')}
               </div>
               <div>
                 <strong>Online Possible:</strong> {selectedCourse.isOnline ? 'Yes' : 'No / On-campus'}
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
-                <strong>Tuition Details:</strong> {selectedCourse.tuition}
+                <strong>Tuition Details:</strong> {cleanDisplayText(selectedCourse.tuition)}
               </div>
               <div style={{ gridColumn: '1 / -1' }}>
                 <strong>Application Deadlines:</strong>{' '}
@@ -552,7 +721,7 @@ export default function CourseFinderView({ applications, onAddCourse }) {
 
             {selectedCourse.notes && (
               <p style={{ fontSize: '0.83rem', color: '#475569', marginBottom: '14px' }}>
-                {selectedCourse.notes}
+                {cleanDisplayText(selectedCourse.notes)}
               </p>
             )}
 
