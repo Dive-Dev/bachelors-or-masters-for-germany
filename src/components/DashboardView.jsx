@@ -50,7 +50,7 @@ export default function DashboardView({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* Hero Banner */}
       <div className="hero-banner">
-        <img src="/images/germany-hero.jpg" alt="German University Campus" />
+        <img src={`${import.meta.env.BASE_URL}images/germany-hero.jpg`} alt="German University Campus" />
         <div className="hero-banner-overlay">
           <div>
             <span className="badge badge-amber" style={{ marginBottom: '8px' }}>

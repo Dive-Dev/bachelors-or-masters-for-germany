@@ -64,7 +64,7 @@ export default function CostCalculatorView() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* City Skyline Banner */}
       <div className="hero-banner" style={{ minHeight: '165px' }}>
-        <img src="/images/german-cities.jpg" alt="German Cities Skyline" />
+        <img src={`${import.meta.env.BASE_URL}images/german-cities.jpg`} alt="German Cities Skyline" />
         <div className="hero-banner-overlay">
           <div>
             <span className="badge badge-green" style={{ marginBottom: '6px' }}>

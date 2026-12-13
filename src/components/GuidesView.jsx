@@ -10,7 +10,7 @@ export default function GuidesView() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
       {/* Visual Banner */}
       <div className="hero-banner" style={{ minHeight: '165px' }}>
-        <img src="/images/study-guides.jpg" alt="Study in Germany Preparation Desk" />
+        <img src={`${import.meta.env.BASE_URL}images/study-guides.jpg`} alt="Study in Germany Preparation Desk" />
         <div className="hero-banner-overlay">
           <div>
             <span className="badge badge-blue" style={{ marginBottom: '6px' }}>
